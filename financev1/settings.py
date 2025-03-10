@@ -21,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5djm+qsmwb*+=om!*u(t$t)^dtt(t@6c(sg9x6-_vjn_4svy)p'
+SECRET_KEY = 'dejango-insecure-5djm+qsmwb*+=om!*u(t$t)^dtt(t@6c(sg9x6-_vjn_4svy)p'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     #LOCAL APPS
     'authapp.apps.AuthappConfig',
     'main.apps.MainConfig',
+    'currencies.apps.CurrenciesConfig',
+    'countries.apps.CountriesConfig',
 ]
 
 MIDDLEWARE = [

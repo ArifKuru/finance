@@ -1,0 +1,119 @@
+{% extends 'partials/_mainBase.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* Arka plan koyu renk ve metinler açık renk */
+    body {
+        background-color: #2c2638;
+        color: #fff;
+    }
+
+    /* Hero section için konumlandırma ve boyut */
+    .hero-section {
+        height: 400px;
+        background: url('https://picsum.photos/1200/600') center/cover no-repeat;
+        position: relative;
+        margin-bottom: 3rem;
+    }
+    /* Hero alanına yarı saydam katman ekleyerek metnin okunaklılığını artırma */
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    /* Hero içeriğini dikey ve yatay merkezliyoruz */
+    .hero-content {
+        position: relative;
+        z-index: 1; /* Overlay'ın üzerinde görünsün */
+    }
+
+    /* Kartların (haber satırlarının) alt ayracı */
+    .news-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+    /* Haber görseli */
+    .news-img {
+        max-width: 180px;
+        border-radius: 5px;
+    }
+    /* Haber başlık linkleri */
+    .news-title a {
+        color: #fff;
+        text-decoration: none;
+    }
+    .news-title a:hover {
+        text-decoration: underline;
+    }
+    /* Kaynak bilgisi */
+    .news-source {
+        color: #cfcfcf;
+        font-size: 0.85rem;
+    }
+    /* “Devamını Oku” linki */
+    .read-more {
+        color: #ffca2c; /* Örnek sarı ton */
+        text-decoration: none;
+    }
+    .read-more:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<!-- Hero Section (Banner) -->
+<div class="hero-section">
+    <!-- Yarı saydam katman -->
+    <div class="hero-overlay"></div>
+    <!-- İçerik -->
+    <div class="container h-100 d-flex flex-column justify-content-center align-items-center text-center hero-content">
+        <h1 class="display-4 fw-bold">Welcome to the World of Finance</h1>
+        <p class="lead">Current economic news, analyses, and more, all at your fingertips.</p>
+
+    </div>
+</div>
+
+<!-- Haberler Kısmı -->
+<div class="container">
+    <h2 class="mb-4">The Wall Street Journal News</h2>
+    <!-- 2 sütunlu grid (büyük ekranda 2, küçük ekranda 1) -->
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for article in articles %}
+        <div class="col">
+            <div class="d-flex news-item">
+                {% if article.urlToImage %}
+                <div class="me-3">
+                    <img src="{{ article.urlToImage }}" alt="Haber Görseli" class="img-fluid news-img">
+                </div>
+                {% endif %}
+                <div class="flex-grow-1">
+                    <!-- Haber Başlığı -->
+                    <h5 class="news-title fw-bold mb-2">
+                        <a href="{{ article.url }}" target="_blank">
+                            {{ article.title }}
+                        </a>
+                    </h5>
+                    <!-- Kaynak -->
+                    <p class="news-source mb-2">
+                        Kaynak: {{ article.source.name }}
+                    </p>
+                    <!-- Açıklama / Özet -->
+                    <p class="mb-2">
+                        {{ article.description }}
+                    </p>
+                    <!-- Devamını Oku -->
+                    <a href="{{ article.url }}" target="_blank" class="read-more">
+                        Devamını Oku
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock content %}
