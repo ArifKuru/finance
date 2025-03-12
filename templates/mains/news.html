@@ -83,31 +83,31 @@
     <h2 class="mb-4">The Wall Street Journal News</h2>
     <!-- 2 sütunlu grid (büyük ekranda 2, küçük ekranda 1) -->
     <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for article in articles %}
+        {% for item in news %}
         <div class="col">
             <div class="d-flex news-item">
-                {% if article.urlToImage %}
+                {% if item.image %}
                 <div class="me-3">
-                    <img src="{{ article.urlToImage }}" alt="Haber Görseli" class="img-fluid news-img">
+                    <img src="{{ item.image }}" alt="Haber Görseli" class="img-fluid news-img">
                 </div>
                 {% endif %}
                 <div class="flex-grow-1">
                     <!-- Haber Başlığı -->
                     <h5 class="news-title fw-bold mb-2">
-                        <a href="{{ article.url }}" target="_blank">
-                            {{ article.title }}
+                        <a href="{{ item.url }}" target="_blank">
+                            {{ item.title }}
                         </a>
                     </h5>
                     <!-- Kaynak -->
                     <p class="news-source mb-2">
-                        Kaynak: {{ article.source.name }}
+               📅 {{ item.date }} | 📰 {{ item.site }} | ✍️ {{ item.author }}
                     </p>
                     <!-- Açıklama / Özet -->
                     <p class="mb-2">
-                        {{ article.description }}
+                        {{ item.text|truncatewords:80 }}...
                     </p>
                     <!-- Devamını Oku -->
-                    <a href="{{ article.url }}" target="_blank" class="read-more">
+                    <a href="{{ item.url }}" target="_blank" class="read-more">
                         Devamını Oku
                     </a>
                 </div>

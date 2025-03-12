@@ -1,0 +1,160 @@
+{% extends 'partials/_mainBase.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    body {
+        background-color: #1e1e2e;
+        color: #e0e0e0;
+        font-family: 'Arial', sans-serif;
+        margin: 0;
+        line-height: 1.8;
+    }
+
+    .news-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .news-title {
+        font-size: 36px;
+        font-weight: bold;
+        color: #ffffff;
+        margin-bottom: 10px;
+    }
+
+    .news-meta {
+        font-size: 14px;
+        color: #b2bec3;
+        margin-bottom: 20px;
+    }
+
+    .news-image {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .news-content {
+        font-size: 18px;
+        color: #e0e0e0;
+    }
+/* Related News Cards */
+.related-news-container {
+    max-width: 900px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.related-news-card {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 123, 255, 0.1); /* Mavi şeffaf arka plan */
+    border-radius: 10px;
+    padding: 15px;
+    backdrop-filter: blur(8px); /* Hafif blur efekti */
+    box-shadow: 2px 2px 10px rgba(0, 123, 255, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.related-news-card:hover {
+    transform: scale(1.02);
+}
+
+.related-news-content {
+    flex: 1;
+    padding-right: 15px;
+}
+
+.related-news-meta {
+    font-size: 14px;
+    color: #b2bec3;
+}
+
+.related-news-title a {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.related-news-title a:hover {
+    text-decoration: underline;
+}
+
+.related-news-summary {
+    font-size: 14px;
+    color: #dfe6e9;
+    margin: 10px 0;
+}
+
+.related-read-more {
+    font-size: 14px;
+    color: #74b9ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.related-read-more:hover {
+    text-decoration: underline;
+}
+
+.related-news-image img {
+    width: 120px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.no-related-news {
+    font-size: 16px;
+    color: #777;
+    text-align: center;
+}
+
+</style>
+
+<div class="news-container mt-4">
+    <h1 class="news-title">{{ news_item.title }}</h1>
+    <p class="news-meta">📅 {{ news_item.date }} | 📰 {{ news_item.site }} | ✍️ {{ news_item.author }}</p>
+
+    {% if news_item.image %}
+        <img src="{{ news_item.image }}" alt="{{ news_item.title }}" class="news-image">
+    {% endif %}
+
+    <div class="news-content">
+        {{ news_item.content|safe }}
+    </div>
+</div>
+
+    <hr/>
+
+
+<div class="related-news-container">
+<h2 class="section-title">Related News to {{ related_items.0.symbol }}</h2>
+
+    {% for item in related_items %}
+    <div class="related-news-card">
+        <div class="related-news-content">
+            <p class="related-news-meta">📅 {{ item.published_date|date:"F d, Y H:i A" }} - 📰 {{ item.publisher }}</p>
+            <h3 class="related-news-title">
+                <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+            </h3>
+            <p class="related-news-summary">{{ item.text|truncatewords:30 }}</p>
+            <a href="{{ item.url }}" class="related-read-more" target="_blank">Read More</a>
+        </div>
+        <div class="related-news-image">
+            <img src="{{ item.image }}" alt="News Image">
+        </div>
+    </div>
+    {% empty %}
+    <p class="no-related-news">No related news found.</p>
+    {% endfor %}
+</div>
+
+
+
+{% endblock content %}

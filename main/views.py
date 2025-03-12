@@ -5,6 +5,9 @@ from authapp.decorators import email_verification_required
 
 import requests
 
+from news.views import fetch_and_store_general_news
+
+
 @email_verification_required
 def home(request):
     articles=get_news(3)

@@ -3,8 +3,10 @@ from django.shortcuts import render, get_object_or_404
 import requests
 from django.utils.dateparse import parse_datetime
 
+from news.views import get_related_general_news, get_related_to_symbol
 # Create your views here.
 from .models import Currency, CurrencyData
+from itertools import chain
 
 
 def currency_list(request):
@@ -16,29 +18,17 @@ def currency_detail(request, currency_id):
     # 1) Veritabanından döviz bilgilerini al
     currency = get_object_or_404(Currency, pk=currency_id)
     data = currency.data.all().order_by('-timestamp')  # Örnek: En son veriyi çekmek
+    related_items = chain(
+        get_related_to_symbol(currency.fromCurrency),
+        get_related_to_symbol(currency.toCurrency)
+    )
 
-    # 2) NewsAPI’den ilgili haberleri çek
-    API_KEY = "f39348f2a326474bb320dde2945f867f"
-    BASE_URL = "https://newsapi.org/v2/everything"
-    params = {
-        "q": currency.symbol + " Currency",         # Örnek: "EUR/USD" veya "Bitcoin" vb.
-        "language": "en",
-        "sortBy": "publishedAt",
-        "pageSize": 10,
-        "apiKey": API_KEY
-    }
-
-    response = requests.get(BASE_URL, params=params)
-    if response.status_code == 200:
-        news_data = response.json().get('articles', [])
-    else:
-        news_data = []
 
     # 3) Şablona verileri gönder
     context = {
         'currency': currency,
         'data': data,
-        'news_articles': news_data,
+        'related_items': related_items,
     }
     return render(request, 'currencies/currency_detail.html',context)
 
