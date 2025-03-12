@@ -1,0 +1,144 @@
+{% extends 'partials/_mainBase.html' %}
+ {% block content %} {% load static %}
+
+    <style>
+        select.form-select-custom option {
+      background-color: #2c2638; /* İstediğiniz metin rengini burada belirleyebilirsiniz */
+    }
+        p{color: white;
+        }
+
+    </style>
+<body  style="padding:0;background-color: #2c2638">
+  <div class="container mt-5">
+    <div class="row">
+        <div id="profileInfos" class="col-md-4">
+                <img style="object-fit:cover;height:300px;width: 300px;padding-bottom:15px;border-radius: 50%;" src="{{ user.profile.image.url }}" alt="Profile Image" class="card-img-top">
+                <div class="card-body">
+                    <p style="margin: 0;font-size: x-large"><strong>{{ user.first_name }} {{ user.last_name }}</strong></p>
+                    <p style="color:#afafaf;font-size: larger">{{ user.username }}</p>
+                    <p>{{ user.profile.bio }}</p>
+                    <button onclick="editProfile()" type="button" class="btn btn-secondary" style="padding:5px 20px;width: 100%"><p style="margin: 0">Edit Profile</p></button>
+                    <p></p>
+                    <p><strong><i class="fa-solid fa-earth-americas"></i></strong> {{ user.profile.country.name }}  <img src="{{user.profile.country.flag }}"></p>
+
+                    <p><strong><i class="fa-regular fa-envelope"></i></strong> {{ user.email }}</p>
+
+
+    {#only if user is self#}
+
+                                        {% if user.is_superuser %}
+                                        <a href="/admin/" class="btn btn-secondary" style="color:white;font-family:sans-serif;width: 100%;margin-bottom: 50px">Manage as admin <i class="fa-solid fa-user-tie"></i></a>
+                                        {% endif %}
+
+                        <form style="margin: 0" method="POST" action="{% url 'logout' %}" id="logout">
+                            {% csrf_token %}
+                  <button type="submit" value="Logout" class="btn btn-danger" style="margin-bottom:25px;padding:5px 20px">Logout</button>
+                        </form>
+                </div>
+        </div>
+    {#only if user is self#}
+
+            <div id="edit" class="col-md-4" style="display: none">
+                <p style="font-size: x-large">User Profile Form</p>
+    <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+      <div>  <img class="profile-image" id="profileImg" style="object-fit:cover;height:300px;width: 300px;padding-bottom:15px;border-radius: 50%;" src="{{ user.profile.image.url }}"></div>
+<div style="padding:10px 20px;color:white; max-width:400px; background-color: transparent; border-radius: 5px; border: 1px solid white;">
+    {{ form.image }}
+</div>
+<br><hr style="color: white;width: 80%">
+        <label for="id_bio"><p style="margin: 0;display: inline-block">Bio:</p></label>
+    <div> {{ form.bio }} </div>
+    <label for="id_gender" style="color: white">Gender:</label>
+    {{ form.gender }}
+    <label for="id_country" style="color: white">Country:</label>
+    {{ form.country }}
+{#    <label for="id_dateOfBirth">Date of Birth:</label>#}
+{#    {{ form.dateOfBirth }}#}
+        <br>
+        <button type="submit" style="margin-top: 25px;color:white;border-radius: 0" class="btn btn-success">Save</button>
+
+                <button onclick="cancelEdit()" type="reset" style="margin-top: 25px;margin-left:25px;color:white;border-radius: 0" class="btn btn-danger">Cancel</button>
+
+
+</form>
+
+            </div>
+
+        <div class="col-md-8">
+                                            <div class="btn-group" style="background-color: #2c2638;">
+
+                                        <btn id="bringStoriesBtn" onclick="BringStories()" class="btn btn-sm btn-outline-secondary" style="color: white">Posts</btn>
+
+                                        <btn id="bringCommentsBtn" onclick="BringComments()" class="btn btn-sm btn-outline-secondary" style="color: white">Comments</btn>
+                                            </div>
+        <hr style="color: white">
+            <div class="row" id="storiesRow" style="padding: 0;margin: 0">
+
+            </div>
+<div class="row" id="commentsRow" style="display: none;";>
+
+</div>
+
+        </div>
+    </div>
+</div>
+
+
+</body>
+  <script>
+      function BringStories(){
+          if(document.getElementById("commentsRow").style.display!="none"){
+        temp=document.getElementById("commentsRow").style.display;
+          console.log(temp);
+          document.getElementById("storiesRow").style.display=temp;
+          document.getElementById("commentsRow").style.display="none";
+          document.getElementById("bringStoriesBtn").classList.add("active");
+                                 document.getElementById("bringCommentsBtn").classList.remove("active");
+
+        document.getElementById("bringStoriesBtn").disabled = true;
+}
+      }
+
+      function BringComments(){
+                    if(document.getElementById("storiesRow").style.display!="none") {
+
+                        temp = document.getElementById("storiesRow").style.display
+                        document.getElementById("commentsRow").style.display = temp
+                        document.getElementById("storiesRow").style.display = "none"
+                        document.getElementById("bringCommentsBtn").disabled = true;
+                        document.getElementById("bringStoriesBtn").classList.remove("active");
+
+                        document.getElementById("bringCommentsBtn").classList.add("active");
+                    }
+      }
+
+document.getElementById('id_image').addEventListener('change', function(){
+    var file = this.files[0];
+    if (file) {
+        var reader = new FileReader();
+        reader.onload = function(event) {
+            document.getElementById('profileImg').src = event.target.result; // Seçilen dosyanın önizlemesini göster
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+    function cancelEdit(){
+        var edit = document.getElementById("edit");
+        var profile = document.getElementById("profileInfos");
+        edit.style.display="none";
+        profile.style.display="inline";
+    }
+    function editProfile(){
+        var edit = document.getElementById("edit");
+        var profile = document.getElementById("profileInfos");
+        edit.style.display="inline";
+        profile.style.display="none";
+    }
+
+
+</script>
+
+{% endblock %}

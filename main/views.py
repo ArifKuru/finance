@@ -5,11 +5,13 @@ from authapp.decorators import email_verification_required
 
 import requests
 
-
+@email_verification_required
 def home(request):
-    return render(request, 'index.html')
-
-
+    articles=get_news(3)
+    context = {
+        "articles": articles
+    }
+    return render(request, 'index.html',context)
 
 # API Key (Kendi API anahtarınızı kullanın)
 API_KEY = "f39348f2a326474bb320dde2945f867f"
@@ -17,20 +19,19 @@ NEWS_API_URL = "https://newsapi.org/v2/top-headlines"
 
 @email_verification_required
 def news_view(request):
-    params = {
-        "sources": "the-wall-street-journal",  # Sadece WSJ haberlerini çek
-        "pageSize": 10,  # Her sayfada 10 sonuç
-        "apiKey": API_KEY  # API anahtarı
-    }
-
-    response = requests.get(NEWS_API_URL, params=params)
-    if response.status_code == 200:
-        data = response.json()
-        articles = data.get("articles", [])
-    else:
-        articles = []
-
+    articles = get_news(10)
     context = {
         "articles": articles
     }
     return render(request, "mains/news.html",context)
+
+
+def get_news(count=10):
+    params = {
+        "sources": "the-wall-street-journal",
+        "pageSize": count,
+        "apiKey": API_KEY
+    }
+
+    response = requests.get(NEWS_API_URL, params=params)
+    return response.json().get("articles", []) if response.status_code == 200 else []

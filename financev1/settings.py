@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'main.apps.MainConfig',
     'currencies.apps.CurrenciesConfig',
     'countries.apps.CountriesConfig',
+    'profileapp.apps.ProfileappConfig',
 ]
 
 MIDDLEWARE = [

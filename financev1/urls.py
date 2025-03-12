@@ -24,4 +24,5 @@ urlpatterns = [
     path('auth/', include('authapp.urls')),  # Yeni app'i ana URL'lere ekle
     path('', include('main.urls')),  # Main app'in URL'lerini dahil et
     path('currencies/', include('currencies.urls')),  # Main app'in URL'lerini dahil et
-]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+                  path('profile/', include('profileapp.urls')),  # Main app'in URL'lerini dahil et
+              ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
