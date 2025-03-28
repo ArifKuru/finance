@@ -32,4 +32,4 @@ class CurrencyData(models.Model):
         unique_together = ('currency', 'timestamp')  # Aynı timestamp için tekrar veri eklenmesin
 
     def __str__(self):
-        return f"{self.currency.shortname} - {self.timestamp}"
+        return f"{self.currency.symbol} - {self.timestamp}"

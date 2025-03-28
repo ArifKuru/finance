@@ -115,7 +115,7 @@
     </div>
 
     <!-- Buton -->
- <a href="#" class="btn position-absolute fw-bold text-white"
+ <a href="{% url 'explore' %}" class="btn position-absolute fw-bold text-white"
    style="bottom: 40%; left: 15%; padding: 12px 24px; font-size: 1.0rem;
           background: linear-gradient(135deg, #5b3cb2, #7e69bd);
           border: none; border-radius: 8px;
@@ -150,21 +150,19 @@
         {% for article in articles %}
         <div class="col">
             <div class="news-card d-flex align-items-center p-3">
-                {% if article.urlToImage %}
-                <img src="{{ article.urlToImage }}" class="news-img me-3">
-                {% endif %}
+                <img src="{{ article.image }}" class="news-img me-3">
                 <div class="flex-grow-1">
                     <h6 class="mb-2">
-                        <a href="{{ article.url }}" target="_blank" class="text-light text-decoration-none">
+                        <a href="{% url 'news:special_news_detail' id=article.id %}" target="_blank" class="text-light text-decoration-none">
                             {{ article.title }}
                         </a>
                     </h6>
                     <p class="mb-0 small" style="color: #9b9b9b">
-                        {{ article.source.name }}
+                        {{ article.author }}
                     </p>
 
                        <p class="mb-2 small news-description">
-                        {{ article.description }}
+                        {{ article.tickers }}
                     </p>
                 </div>
             </div>
@@ -172,5 +170,8 @@
         {% endfor %}
     </div>
 </div>
+
+
+
 
  {% endblock %}

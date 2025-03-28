@@ -26,5 +26,7 @@ urlpatterns = [
     path('currencies/', include('currencies.urls')),  # Main app'in URL'lerini dahil et
     path('profile/', include('profileapp.urls')),  # Main app'in URL'lerini dahil et
     path('news/', include('news.urls')),  # Main app'in URL'lerini dahil et
-
+    path('indicators/', include('indicators.urls')),  # Main app'in URL'lerini dahil et
+    path('chat/', include('chat.urls')),  # Financev1 app'in URL'lerini dahil et
+    path('asset/', include('crypto.urls')),  # Financev1 app'in URL'lerini dahil et
               ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

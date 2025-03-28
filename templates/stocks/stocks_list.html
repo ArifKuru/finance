@@ -1,0 +1,135 @@
+{% extends 'partials/_mainBase.html' %}
+{% block content %}
+<style>
+    body {
+        background-color: #2c2638;
+        color: #f4f5f7;
+    }
+
+    .container-custom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+        background: linear-gradient(135deg, #3b3549, #4e3f68);
+
+        padding: 40px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+    .hero-text {
+        max-width: 600px;
+    }
+    .hero-text h2 {
+        font-size: 36px;
+        margin-bottom: 15px;
+        color: #1a1a1a;
+    }
+    .hero-text p {
+        font-size: 18px;
+        color: #555;
+    }
+    .hero-image img {
+        width: 180px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    }
+
+    /* Stock Card Styles */
+    .stock-card {
+        background-color: #3b3549;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        text-align: left;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        transition: transform 0.3s;
+    }
+    .stock-card:hover {
+        transform: translateY(-5px);
+    }
+    .stock-card-body {
+        padding: 20px;
+    }
+
+    .stock-info {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .stock-badge {
+        background-color: #3f51b5;
+        color: white;
+        font-weight: bold;
+        font-size: 20px;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stock-details {
+        flex-grow: 1;
+    }
+
+    .stock-name {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .stock-symbol {
+        font-size: 14px;
+        color: #666;
+    }
+</style>
+
+<body>
+    <div class="container-fluid">
+        <div class="container-custom">
+
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h2 style="color: white">Track the Market with Confidence</h2>
+                    <p style="color: white">Follow top-performing stocks, monitor their movement, and stay informed with up-to-date financial data.</p>
+                </div>
+                <div class="hero-image">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1170/1170678.png" alt="Stocks">
+                </div>
+            </div>
+
+            <!-- Stock Grid -->
+            <h1 class="mt-4 mb-4 text-center" style="color:#2c2638;">Top Stocks</h1>
+            <div class="row">
+                {% for stock in currencies %}
+                    <div class="col-md-4 col-sm-6">
+                        <div class="stock-card" onclick="window.location.href='{% url 'crypto:currency_detail' currency_id=stock.id %}'">
+                            <div class="stock-card-body">
+                                <div class="stock-info">
+                                    <div class="stock-badge">{{ stock.symbol|slice:":1" }}</div>
+                                    <div class="stock-details">
+                                        <div class="stock-symbol" style="color: white">{{ stock.symbol }}</div>
+                                        {# <div class="stock-price">${{ stock.current_price }}</div> #}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+</body>
+{% endblock %}

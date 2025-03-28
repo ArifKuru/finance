@@ -7,7 +7,7 @@ class SpecialNews(models.Model):
     date = models.DateTimeField()
     content = models.TextField()
     tickers = models.CharField(max_length=100, blank=True, null=True)  # Hisse senedi sembolleri
-    image = models.URLField()
+    image = models.URLField(blank=True, null=True)
     link = models.URLField()
     author = models.CharField(max_length=255)
     site = models.CharField(max_length=255)
@@ -25,7 +25,7 @@ class GeneralNews(models.Model):
     published_date = models.DateTimeField()
     publisher = models.CharField(max_length=255)
     title = models.CharField(max_length=255)
-    image = models.URLField()
+    image = models.URLField(blank=True, null=True)
     site = models.CharField(max_length=255)
     text = models.TextField()
     url = models.URLField()

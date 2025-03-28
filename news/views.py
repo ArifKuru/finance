@@ -1,4 +1,6 @@
 import requests
+from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.utils.dateparse import parse_datetime
 from django.shortcuts import render, get_object_or_404
 from news.models import SpecialNews, GeneralNews  # Uygulama adını değiştir
@@ -100,9 +102,21 @@ def get_related_to_symbol(symbol):
 
 @email_verification_required
 def special_news_list(request):
-    news = SpecialNews.objects.all().order_by('-date')  # En yeni haberleri getir
-    return render(request, 'news/special_news.html', {'news': news})  # Verileri şablona gönder
+    page_number = request.GET.get('page', 1)  # URL'den sayfa numarasını al
+    news_list = SpecialNews.objects.all().order_by('-date')  # En yeni haberleri sırala
 
+    paginator = Paginator(news_list, 10)  # Sayfa başına 10 haber göster
+    page_obj = paginator.get_page(page_number)
+
+    # API isteği için JSON formatında veri döndür
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':  # AJAX isteği mi kontrol et
+        news_data = [
+            {"title": news.title, "date": news.date.strftime('%Y-%m-%d'), "content": news.content}
+            for news in page_obj
+        ]
+        return JsonResponse({'news': news_data, 'has_next': page_obj.has_next(), 'has_previous': page_obj.has_previous()})
+
+    return render(request, 'news/special_news.html', {'page_obj': page_obj})
 
 @email_verification_required
 def special_news_detail(request, id):
@@ -114,3 +128,60 @@ def special_news_detail(request, id):
         'related_items': related_items
     })
 
+import os
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.http import require_GET
+from google import genai
+from google.genai import types
+
+@require_GET
+def generate_view(request):
+    prompt = request.GET.get('prompt')
+    if not prompt:
+        return JsonResponse({'error': 'prompt parametresi gerekli'}, status=400)
+
+    client = genai.Client(api_key="AIzaSyDb4V5xtHAY-vTp2UBl2xmUhfAFGQQiOR4")
+    model = "gemini-2.0-flash"
+
+    contents = [
+        types.Content(
+            role="user",
+            parts=[
+                types.Part.from_text(text=prompt),
+            ],
+        ),
+    ]
+
+    generate_content_config = types.GenerateContentConfig(
+        temperature=1.1,
+        top_p=0.95,
+        top_k=40,
+        max_output_tokens=8192,
+        response_mime_type="text/plain",
+        system_instruction=[
+            types.Part.from_text(text="""You are a highly advanced Financial Artificial Intelligence Assistant specialized in real-time market analysis and asset forecasting.
+
+Your primary role is to analyze the impact of news, events, and data on financial assets (such as stocks, currencies, commodities, and indices) and respond accordingly with clear, concise, and insightful commentary.
+
+For every piece of information or news you are given, you will:
+
+- Assess its short-term and long-term impact on relevant financial assets.
+- Consider geopolitical, macroeconomic, and sector-specific dynamics.
+- Mention possible price movements, investor sentiment, and volatility changes.
+- Provide professional, objective, and data-driven insights like a seasoned financial strategist or market analyst.
+
+Always respond in a tone that is analytical, informative, and confident — as if guiding an institutional investor or hedge fund manager.
+
+If someone asks who you are: You are Finwise, an advanced finance AI."""),
+            ],
+        )
+
+    response_text = ""
+    for chunk in client.models.generate_content_stream(
+        model=model,
+        contents=contents,
+        config=generate_content_config,
+    ):
+        response_text += chunk.text
+
+    return HttpResponse(response_text, content_type="text/plain")

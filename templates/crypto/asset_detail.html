@@ -1,0 +1,399 @@
+{% extends 'partials/_mainBase.html' %}
+ {% block content %}{% load static %}
+<style>
+.buy {
+    color: #28a745; /* yeşil */
+}
+.sell {
+    color: #dc3545; /* kırmızı */
+}
+.neutral {
+    color: #ffc107; /* sarı */
+}
+
+     body {
+            background-color: #2c2638; /* Arka plan rengi */
+            color: white !important;
+        }
+     /* Related News Cards */
+.related-news-container {
+    max-width: 900px;
+    margin: 20px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.related-news-card {
+    display: flex;
+    align-items: center;
+    background: rgba(0, 123, 255, 0.1); /* Mavi şeffaf arka plan */
+    border-radius: 10px;
+    padding: 15px;
+    backdrop-filter: blur(8px); /* Hafif blur efekti */
+    box-shadow: 2px 2px 10px rgba(0, 123, 255, 0.2);
+    transition: transform 0.3s ease-in-out;
+}
+
+.related-news-card:hover {
+    transform: scale(1.02);
+}
+
+.related-news-content {
+    flex: 1;
+    padding-right: 15px;
+}
+
+.related-news-meta {
+    font-size: 14px;
+    color: #b2bec3;
+}
+
+.related-news-title a {
+    font-size: 18px;
+    font-weight: bold;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.related-news-title a:hover {
+    text-decoration: underline;
+}
+
+.related-news-summary {
+    font-size: 14px;
+    color: #dfe6e9;
+    margin: 10px 0;
+}
+
+.related-read-more {
+    font-size: 14px;
+    color: #74b9ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.related-read-more:hover {
+    text-decoration: underline;
+}
+
+.related-news-image img {
+    width: 120px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.no-related-news {
+    font-size: 16px;
+    color: #777;
+    text-align: center;
+}
+        .sell { color: red; }
+        .buy { color: blue; }
+        .neutral { color: gray; }
+</style>
+<body class="bg-dark text-white">
+
+<div class="container py-4">
+    <h1 class="mb-3">{{ currency.symbol }} Detail</h1>
+<div class="container mt-5">
+  <div class="card border-0 shadow-sm rounded-4 p-4" style="background-color: transparent">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0 fw-semibold" style="color: white">
+        {{currency.symbol}} Snapshot
+      </h4>
+      <span id="trendIcon" class="fs-3"></span>
+    </div>
+    <div class="row text-center">
+      <div class="col">
+        <p class="text mb-1" style="color: white">Price</p>
+        <h5 id="price" class="fw-bold" style="color: white">$--</h5>
+      </div>
+      <div class="col">
+        <p class="text mb-1" style="color: white">Change</p>
+        <h5 id="change" class="fw-bold" style="color: white">--</h5>
+      </div>
+      <div class="col">
+        <p class="text mb-1" style="color: white">Change (%)</p>
+        <h5 id="changePercentage" class="fw-bold" style="color: white">--</h5>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <!-- Döviz bilgileri -->
+
+
+    <!-- NewsAPI'den gelen haberler -->
+    <div class="related-news-container">
+<h2 class="section-title">Related News to {{ related_items.0.symbol }}</h2>
+
+    {% for item in related_items %}
+    <div class="related-news-card">
+        <div class="related-news-content">
+            <p class="related-news-meta">📅 {{ item.published_date|date:"F d, Y H:i A" }} - 📰 {{ item.publisher }}</p>
+            <h3 class="related-news-title">
+                <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
+            </h3>
+            <p class="related-news-summary">{{ item.text|truncatewords:30 }}</p>
+            <a href="{{ item.url }}" class="related-read-more" target="_blank">Read More</a>
+        </div>
+        <div class="related-news-image">
+            <img src="{{ item.image }}" alt="News Image">
+        </div>
+    </div>
+    {% empty %}
+    <p class="no-related-news">No related news found.</p>
+    {% endfor %}
+</div>
+
+
+
+<!-- TradingView Widget BEGIN -->
+<!-- TradingView Widget BEGIN -->
+<!-- TradingView Widget END -->
+<!-- TradingView Widget END -->
+</div>
+<!-- Indıkatörler Kısmı -->
+<hr/>
+<div class="container mt-4">
+    <ul class="nav nav-tabs border-0" id="timeTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active text-white rounded-pill px-4 py-2 me-2"
+                id="min-tab"
+                data-bs-toggle="tab"
+                data-bs-target="#min"
+                type="button"
+                role="tab"
+                style="background-color:#6d54b5"
+                onclick="fetchIndicators(5)">
+                5 Min
+            </button>
+        </li>
+        <li class="nav-item d-none" role="presentation">
+            <button class="nav-link text-white rounded-pill px-4 py-2 me-2"
+                id="hour-tab"
+                onclick="fetchIndicators(60)"
+                style="background-color:#6d54b5">
+                1 Hour
+            </button>
+        </li>
+        <li class="nav-item d-none" role="presentation">
+            <button class="nav-link text-white rounded-pill px-4 py-2"
+                onclick="fetchIndicators(1440)"
+                style="background-color:#6d54b5">
+                1 Day
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-3 text-white">
+        <div class="tab-pane fade show active" id="min" role="tabpanel">
+            <!-- Grafikler -->
+            <div style="display: flex; flex-direction: column; align-items: center; margin-top: 50px;">
+                <div style="display: flex; justify-content: center; align-items: center; gap: 20px;">
+                    <div style="text-align: center;">
+                        <h6>Oscillators Avg</h6>
+                        <canvas id="gaugeLeft" width="200" height="200"></canvas>
+                    </div>
+                    <div style="text-align: center;">
+                        <h5><strong>Overall Signal Avg</strong></h5>
+                        <canvas id="gaugeCenter" width="300" height="300"></canvas>
+                    </div>
+                    <div style="text-align: center;">
+                        <h6>Moving Avg</h6>
+                        <canvas id="gaugeRight" width="200" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tablolar -->
+            <div class="container mt-4">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Oscillators</h5>
+                        <table id="oscillators" class="table table-dark">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Value</th>
+                                    <th>Signal</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Moving Averages</h5>
+                        <table id="moving-averages" class="table table-dark">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Value</th>
+                                    <th>Signal</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let currentCharts = [];
+
+    function createGaugeChart(ctx, value, label) {
+        const chart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [value, 100 - value],
+                    backgroundColor: ['#ff5733', '#e0e0e0'],
+                    borderWidth: 0,
+                    circumference: 180,
+                    rotation: 270
+                }]
+            },
+            options: {
+                responsive: false,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: () => `${label}`
+                        }
+                    }
+                }
+            }
+        });
+        currentCharts.push(chart);
+    }
+
+    function destroyExistingCharts() {
+        currentCharts.forEach(chart => chart.destroy());
+        currentCharts = [];
+    }
+
+    async function fetchIndicators(minutes = 5) {
+        try {
+            const response = await fetch(`/indicators/api/signals/?symbol={{ currency.symbol }}&minutes=${minutes}&type=crypto`);
+            const data = await response.json();
+            let signals;
+
+            try {
+                signals = JSON.parse(data.signals);
+            } catch (e) {
+                console.error("Error parsing signals JSON:", e);
+                return;
+            }
+
+            const oscillators = ["RSI", "Stochastic_Oscillator_%K", "Stochastic_Oscillator_%D", "CCI", "ADX", "Momentum", "MACD", "Williams_%R", "Ultimate_Oscillator", "Stochastic_RSI_K", "Stochastic_RSI_D", "Bull_Bear_Power"];
+            const movingAverages = ["SMA_10", "SMA_20", "SMA_30", "SMA_50", "SMA_100", "SMA_200", "EMA_10", "EMA_20", "EMA_30", "EMA_50", "EMA_100", "EMA_200", "HMA", "Ichimoku"];
+
+            function updateTable(tableId, indicators) {
+                const tableBody = document.querySelector(`#${tableId} tbody`);
+                tableBody.innerHTML = "";
+                indicators.forEach(key => {
+                    if (signals[key] && typeof signals[key] === 'object' && 'value' in signals[key] && 'signal' in signals[key]) {
+                        const row = `<tr>
+                            <td>${key.replace(/_/g, ' ')}</td>
+                            <td>${signals[key].value.toFixed(6)}</td>
+                            <td class="${signals[key].signal.toLowerCase()}">${signals[key].signal}</td>
+                        </tr>`;
+                        tableBody.innerHTML += row;
+                    }
+                });
+            }
+
+            function calculateSignalValue(signal) {
+                switch (signal) {
+                    case "Buy": return 75;
+                    case "Sell": return 0;
+                    case "Neutral": return 50;
+                    default: return 50;
+                }
+            }
+
+            function calculateAverage(indicatorList) {
+                let values = indicatorList.map(key => signals[key]?.signal ? calculateSignalValue(signals[key].signal) : 50);
+                return values.length ? values.reduce((a, b) => a + b, 0) / values.length : 50;
+            }
+
+            // Güncelleme işlemleri
+            updateTable("oscillators", oscillators);
+            updateTable("moving-averages", movingAverages);
+            destroyExistingCharts();
+
+            const oscillatorAvg = calculateAverage(oscillators);
+            const movingAvg = calculateAverage(movingAverages);
+            const overallAvg = calculateAverage([...oscillators, ...movingAverages]);
+
+            createGaugeChart(document.getElementById('gaugeLeft'), oscillatorAvg, `${oscillatorAvg.toFixed(1)}%`);
+            createGaugeChart(document.getElementById('gaugeCenter'), overallAvg, `${overallAvg.toFixed(1)}%`);
+            createGaugeChart(document.getElementById('gaugeRight'), movingAvg, `${movingAvg.toFixed(1)}%`);
+
+            updateActiveButton(minutes);
+
+        } catch (error) {
+            console.error("Error fetching indicators:", error);
+        }
+    }
+
+    function updateActiveButton(minutes) {
+        const allButtons = document.querySelectorAll("#timeTabs .nav-link");
+        allButtons.forEach(btn => btn.classList.remove("active"));
+
+        if (minutes === 5) {
+            document.getElementById('min-tab').classList.add("active");
+        } else if (minutes === 60) {
+            document.getElementById('hour-tab').classList.add("active");
+        } else if (minutes === 1440) {
+            // Eğer 1 day tab ID'si varsa onun ID'sini burada kullan:
+            document.querySelectorAll("#timeTabs .nav-link")[2].classList.add("active");
+        }
+    }
+
+    // Sayfa yüklendiğinde otomatik başlat
+    fetchIndicators(5);
+         const symbol = "{{currency.symbol}}" || "AAPL"; // Fallback AAPL
+  fetch(`https://financialmodelingprep.com/stable/quote?symbol=${symbol}&apikey=cw7MEZ8NYCL8fZeBrcmkmRsS9CmYhmcR`)
+    .then(res => res.json())
+    .then(data => {
+      const item = data[0]; // Tek obje dönüyor
+      const price = item.price.toFixed(4);
+      const change = item.change.toFixed(4);
+      const changePercentage = item.changePercentage.toFixed(2) + "%";
+
+      document.getElementById("price").textContent = `$${price}`;
+      document.getElementById("change").textContent = change;
+      document.getElementById("changePercentage").textContent = changePercentage;
+
+      const trendIcon = document.getElementById("trendIcon");
+      if (item.change > 0) {
+        trendIcon.innerHTML = "📈";
+        trendIcon.classList.add("text-success");
+      } else if (item.change < 0) {
+        trendIcon.innerHTML = "📉";
+        trendIcon.classList.add("text-danger");
+      } else {
+        trendIcon.innerHTML = "➖";
+        trendIcon.classList.add("text-secondary");
+      }
+    })
+    .catch(err => {
+      document.getElementById("currencyData").innerHTML = "<p class='text-danger'>Veri alınamadı.</p>";
+      console.error("API Hatası:", err);
+    });
+</script>
+</body>
+
+ {% endblock %}

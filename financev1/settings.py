@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_countries',
+    'rest_framework',
+    'tensorflow',
     #LOCAL APPS
     'authapp.apps.AuthappConfig',
     'main.apps.MainConfig',
@@ -46,6 +48,9 @@ INSTALLED_APPS = [
     'countries.apps.CountriesConfig',
     'profileapp.apps.ProfileappConfig',
     'news.apps.NewsConfig',
+    'models.apps.ModelsConfig',
+    'chat.apps.ChatConfig',
+    'crypto.apps.CryptoConfig',
 ]
 
 MIDDLEWARE = [

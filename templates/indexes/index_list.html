@@ -1,0 +1,122 @@
+{% extends 'partials/_mainBase.html' %}
+{% block content %}
+<style>
+    body {
+        background-color: #2c2638;
+        color: #f4f5f7;
+    }
+
+    .container-custom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+        background: linear-gradient(135deg, #3b3549, #4e3f68);
+        padding: 40px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+
+    .hero-text {
+        max-width: 600px;
+    }
+
+    .hero-text h2 {
+        font-size: 36px;
+        margin-bottom: 15px;
+        color: white;
+    }
+
+    .hero-text p {
+        font-size: 18px;
+        color: #ddd;
+    }
+
+    .hero-image img {
+        width: 160px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+    }
+
+    /* Index Card Styles */
+    .index-card {
+        background-color: #3b3549;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    .index-card:hover {
+        transform: scale(1.05);
+    }
+
+    .index-card .card-body {
+        padding: 20px;
+    }
+
+    .index-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 5px;
+    }
+
+    .index-symbol {
+        font-size: 14px;
+        color: #ccc;
+    }
+
+    .index-logo {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-bottom: 10px;
+        border: 2px solid white;
+    }
+</style>
+
+<body>
+    <div class="container-fluid">
+        <div class="container-custom">
+
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h2>Major Market Indexes</h2>
+                    <p>Monitor leading market indexes like S&P 500, Nasdaq, and Dow Jones. Stay informed about the pulse of global markets.</p>
+                </div>
+                <div class="hero-image">
+                    <img src="https://cdn-icons-png.flaticon.com/512/5441/5441169.png" alt="Indexes">
+                </div>
+            </div>
+
+            <!-- Index Grid -->
+            <h1 class="mt-5 text-center">Global Indexes</h1>
+            <div class="row">
+                {% for index in currencies %}
+                    <div class="col-md-4 col-sm-6">
+                        <div class="card index-card">
+                            <div class="card-body">
+                                <img src="https://cdn-icons-png.flaticon.com/512/3575/3575859.png" alt="{{ index.name }}" class="index-logo">
+                                <div class="index-symbol">{{ index.symbol }}</div>
+                                <a href="{% url 'crypto:currency_detail' index.id %}" class="btn btn-outline-light btn-sm mt-2">View</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+</body>
+{% endblock %}

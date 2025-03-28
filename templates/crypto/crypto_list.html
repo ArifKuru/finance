@@ -1,0 +1,118 @@
+{% extends 'partials/_mainBase.html' %}
+{% block content %}
+{% load static %}
+<style>
+    body {
+        background-color: #2c2638;
+        color: white !important;
+    }
+
+    .container-custom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* HERO SECTION */
+    .hero-section {
+        background: linear-gradient(135deg, #3b3549, #4e3f68);
+        padding: 40px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+    }
+    .hero-text {
+        max-width: 600px;
+    }
+    .hero-text h2 {
+        font-size: 36px;
+        margin-bottom: 15px;
+    }
+    .hero-text p {
+        font-size: 18px;
+        color: #ccc;
+    }
+    .hero-image img {
+        width: 150px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    }
+
+    /* Currency Card Styles */
+    .currency-card {
+        background-color: #3b3549;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 20px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    .currency-card:hover {
+        transform: scale(1.05);
+    }
+    .currency-card .card-body {
+        padding: 20px;
+    }
+    .currency-pair {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        text-decoration: none;
+        color: inherit;
+    }
+    .currency-pair img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        position: relative;
+        border: 2px solid #fff;
+    }
+    .currency-pair img:first-child {
+        z-index: 2;
+    }
+    .currency-pair img:last-child {
+        margin-left: -15px;
+        z-index: 1;
+    }
+</style>
+
+<body>
+    <div class="container-fluid">
+        <div class="container-custom">
+
+            <!-- Hero Section -->
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h2>Explore the World of Crypto</h2>
+                    <p>Track your favorite cryptocurrencies, discover trends, and stay updated with real-time market insights.</p>
+                </div>
+                <div class="hero-image">
+                    <img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=030" alt="Bitcoin">
+                </div>
+            </div>
+
+            <!-- Currency Grid -->
+            <h1 class="mt-5 text-center">Crypto Currencies</h1>
+            <div class="row">
+                {% for currency in currencies %}
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card currency-card">
+                            <a href="{% url 'crypto:currency_detail' currency.id %}" class="currency-pair p-3">
+                                <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=030" alt="{{ currency.symbol }}">
+                                <span style="color:white">{{ currency.symbol }}</span>
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+{% endblock %}

@@ -3,19 +3,41 @@ from django.shortcuts import render, get_object_or_404
 import requests
 from django.utils.dateparse import parse_datetime
 
-from news.views import get_related_general_news, get_related_to_symbol
+from news.views import get_related_general_news, get_related_to_symbol, fetch_and_store_special_news, \
+    fetch_and_store_general_news
 # Create your views here.
 from .models import Currency, CurrencyData
 from itertools import chain
 
 
 def currency_list(request):
-    currencies = Currency.objects.all()
+    fetch_and_store_special_news()
+    fetch_and_store_general_news()
+    currency_pairs = [
+        "EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
+        "EURJPY", "GBPJPY", "CHFJPY", "EURCHF", "EURCAD", "GBPCAD", "AUDJPY", "AUDNZD",
+        "AUDCAD", "NZDJPY", "CADJPY", "EURAUD", "GBPAUD", "NZDCAD", "EURNZD", "GBPNZD",
+        "USDSEK", "USDNOK", "USDDKK", "USDSGD", "USDHKD", "USDCNH", "USDMXN", "USDZAR",
+        "USDBRL", "USDINR", "USDKRW", "USDTHB", "USDIDR", "USDTWD", "USDMYR", "USDPHP",
+        "USDRUB", "USDPLN", "USDHUF", "USDCZK", "USDILS", "USDSAR", "USDAED", "USDTRY",
+        "EURSEK", "EURNOK", "EURDKK", "EURPLN", "EURHUF", "EURCZK", "EURILS", "EURRUB",
+        "EURSGD", "EURHKD", "EURTRY",
+        "GBPSEK", "GBPNOK", "GBPDKK", "GBPPLN", "GBPHUF", "GBPCZK", "GBPSGD", "GBPHKD",
+        "AUDSGD", "AUDHKD", "AUDCHF", "AUDPLN", "AUDHUF", "AUDCZK", "NZDSGD", "NZDHKD",
+        "NZDCHF", "CADCHF", "CADSGD", "CADHKD", "CHFSGD", "CHFHKD", "SGDHKD", "ZARJPY",
+        "NOKSEK", "SEKDKK", "NOKDKK", "PLNHUF", "CZKPLN", "HUFCZK", "DKKSEK", "DKKNOK",
+        "SGDMYR", "SGDIDR", "SGDTHB", "SGDPHP", "SGDTWD", "SGDKRW", "SGDCNY", "HKDCNY",
+        "CNYJPY", "CNYINR", "BRLJPY", "INRJPY"
+    ]
+    # Sadece sembol alanını almak için values_list kullanıyoruz.
+    currencies = Currency.objects.filter(symbol__in=currency_pairs)
     return render(request, 'currencies/currencies_list.html', {'currencies': currencies})
+
 
 # Belirli bir döviz biriminin detay verilerini göster
 def currency_detail(request, currency_id):
     # 1) Veritabanından döviz bilgilerini al
+    fetch_and_store_general_news()
     currency = get_object_or_404(Currency, pk=currency_id)
     data = currency.data.all().order_by('-timestamp')  # Örnek: En son veriyi çekmek
     related_items = chain(
@@ -35,7 +57,7 @@ def currency_detail(request, currency_id):
 
 
 API_KEY = "cw7MEZ8NYCL8fZeBrcmkmRsS9CmYhmcR"
-BASE_URL = "https://financialmodelingprep.com/stable/historical-price-eod/full"
+BASE_URL = "https://financialmodelingprep.com/stable/historical-chart/5min"
 
 
 def fetch_currency_data(request, symbol):
@@ -78,7 +100,7 @@ def fetch_currency_data(request, symbol):
         })
 
     return JsonResponse({
-        "currency": currency.shortname,
+        "currency": currency.symbol,
         "data_saved": len(saved_entries),
         "entries": saved_entries
     })
@@ -123,79 +145,35 @@ def fetch_and_store_currencies(request):
         "total_currencies": Currency.objects.count()
     })
 
-country_currency_mapping= {
-  "USD": "US",
-  "VI": "VI",
-  "AFN": "AF",
-  "AX": "AX",
-  "EUR": "EU",
-  "DE": "DE",
-  "ARS": "AR",
-  "AL": "AL",
-  "AWG": "AW",
-  "BZD": "BZ",
-  "AOA": "AO",
-  "BMD": "BM",
-  "BHD": "BH",
-  "BDT": "BD",
-  "BBD": "BB",
-  "BYR": "BY",
-  "BZD": "BZ",
-  "BAM": "BA",
-  "BWP": "BW",
-  "BRL": "BR",
-  "BND": "BN",
-  "BGN": "BG",
-  "CDF": "CD",
-  "XCD": "XCD",
-  "BND": "BN",
-  "BZD": "BZ",
-  "BSD": "BS",
-  "BMD": "BM",
-  "BZD": "BZ",
-  "BNT": "BN",
-  "BRL": "BR",
-  "BGD": "BD",
-  "GBP": "GB",
-  "CAD": "CA",
-  "AUD": "AU",
-  "JMD": "JM",
-  "MXN": "MX",
-  "INR": "IN",
-  "JPY": "JP",
-  "IDR": "ID",
-  "LKR": "LK",
-  "SGD": "SG",
-  "ZAR": "ZA",
-  "PLN": "PL",
-  "VND": "VN",
-  "TRY": "TR",
-  "TND": "TN",
-  "TZS": "TZ",
-  "THB": "TH",
-  "VUV": "VU",
-  "UZS": "UZ"
+country_currency_mapping = {
+    "USD": "US", "VI": "VI", "AFN": "AF", "AX": "AX", "EUR": "EU", "DE": "DE", "ARS": "AR", "AL": "AL",
+    "AWG": "AW", "BZD": "BZ", "AOA": "AO", "BMD": "BM", "BHD": "BH", "BDT": "BD", "BBD": "BB", "BYR": "BY",
+    "BAM": "BA", "BWP": "BW", "BRL": "BR", "BND": "BN", "BGN": "BG", "CDF": "CD", "XCD": "XCD", "BSD": "BS",
+    "BNT": "BN", "BGD": "BD", "GBP": "GB", "CAD": "CA", "AUD": "AU", "JMD": "JM", "MXN": "MX", "INR": "IN",
+    "JPY": "JP", "IDR": "ID", "LKR": "LK", "SGD": "SG", "ZAR": "ZA", "PLN": "PL", "VND": "VN", "TRY": "TR",
+    "TND": "TN", "TZS": "TZ", "THB": "TH", "VUV": "VU", "UZS": "UZ", "SEK": "SE", "NOK": "NO", "DKK": "DK",
+    "HKD": "HK", "CNH": "CN", "RUB": "RU", "HUF": "HU", "CZK": "CZ", "ILS": "IL", "SAR": "SA", "AED": "AE",
+    "MYR": "MY", "PHP": "PH", "KRW": "KR", "TWD": "TW", "CNY": "CN", "NZD": "NZ","CHF": "CH"
 }
 
-# ÜLKELERIN BAYRAKLARI İÇİN ÜLKE KODLARINI CURRENCY KODLARINDAN YAZDIRAN KOD!!!
-# def update_currency_country_codes():
-#     """
-#     Currency modelindeki fromCountryCode ve toCountryCode alanlarını
-#     country_currency_mapping sözlüğüne göre günceller.
-#     """
-#     currencies = Currency.objects.all()
-#     updated_count = 0
-#
-#     for currency in currencies:
-#         from_country_code = country_currency_mapping.get(currency.fromCurrency)
-#         to_country_code = country_currency_mapping.get(currency.toCurrency)
-#
-#         if from_country_code:
-#             currency.fromCountryCode = from_country_code
-#         if to_country_code:
-#             currency.toCountryCode = to_country_code
-#
-#         currency.save()
-#         updated_count += 1
-#
-#     return JsonResponse({"message": f"{updated_count} records updated."})
+def update_currency_country_codes():
+     """
+     Currency modelindeki fromCountryCode ve toCountryCode alanlarını
+     country_currency_mapping sözlüğüne göre günceller.
+     """
+     currencies = Currency.objects.all()
+     updated_count = 0
+
+     for currency in currencies:
+         from_country_code = country_currency_mapping.get(currency.fromCurrency)
+         to_country_code = country_currency_mapping.get(currency.toCurrency)
+
+         if from_country_code:
+             currency.fromCountryCode = from_country_code
+         if to_country_code:
+             currency.toCountryCode = to_country_code
+
+         currency.save()
+         updated_count += 1
+
+     return JsonResponse({"message": f"{updated_count} records updated."})

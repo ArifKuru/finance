@@ -18,8 +18,11 @@ class Country(models.Model):
 class MacroeconomicIndicator(models.Model):
     country = models.ForeignKey(Country, on_delete=models.CASCADE, related_name='macroeconomic_indicators')
     indicator_name = models.CharField(max_length=100)
-    indicator_value = models.DecimalField(max_digits=10, decimal_places=2)
+    indicator_value = models.DecimalField(max_digits=20, decimal_places=2)
     date = models.DateTimeField()
+
+    class Meta:
+        unique_together = ('country', 'indicator_name', 'date')  # üçlü benzersizlik
 
     def __str__(self):
         return f"{self.indicator_name} - {self.country.name}"

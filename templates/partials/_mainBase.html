@@ -36,10 +36,17 @@
             <a class="nav-link text-white px-3" href="{% url 'news:news' %}">News</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-white px-3" href="#">Join!</a>
+            <a class="nav-link text-white px-3" href="{% url 'currencies:currency_list' %}">Currencies!</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link text-white px-3" href="#">Extract</a>
+            <a class="nav-link text-white px-3" href="{% url 'crypto:currency_list' %}">Crypto Market</a>
+        </li>
+             <li class="nav-item">
+            <a class="nav-link text-white px-3" href="{% url 'crypto:stock_list' %}">Stock Market</a>
+        </li>
+
+              <li class="nav-item">
+            <a class="nav-link text-white px-3" href="{% url 'crypto:index_list' %}">Indexes !</a>
         </li>
     </ul>
 </div>
@@ -62,7 +69,7 @@
         <div class="row">
             <div class="col-md-6" style="padding-top: 2%">
                 <strong><h8 style="font-family: sans-serif;color: rgba(255,255,255,0.78)">About US</h8></strong>
-                <p style="padding-top: 1px;color: rgba(255,255,255,0.58)">Readability.Lib is a New Generation Accessible Library Which Towards to Increase Creativity & Also Considering People with Disabilities</p>
+                <p style="padding-top: 1px;color: rgba(255,255,255,0.58)">FinWise is a New Financial Advisor Platform Which Towards to Informate User & Also Using AI Tools</p>
             </div>
             <div class="col-md-6" style="padding-top: 2%">
                 <strong><h8 style="font-family: sans-serif;color: rgba(255,255,255,0.78)">Contact Details</h8></strong>
@@ -81,7 +88,7 @@
 </footer>
 <div class="container-fluid" style="background-color: rgba(0,0,0,0.25);margin: 0">
                 <p class="text-center" style="color: #808080;padding-top: 3px;margin: 0;padding-bottom: 3px">
-                    All Rights Reserved. &copy; 2025 FinanceApp
+                    All Rights Reserved. &copy; 2025 FinWise
                 </p>
 </div>
 </body>

@@ -5,7 +5,8 @@ from authapp.decorators import email_verification_required
 
 import requests
 
-from news.views import fetch_and_store_general_news
+from news.models import SpecialNews
+from news.views import fetch_and_store_general_news, fetch_and_store_special_news
 
 
 @email_verification_required
@@ -30,11 +31,11 @@ def news_view(request):
 
 
 def get_news(count=10):
-    params = {
-        "sources": "the-wall-street-journal",
-        "pageSize": count,
-        "apiKey": API_KEY
-    }
+    news_list = SpecialNews.objects.all().order_by('-date')[:count]  # En yeni haberlerden sadece 'count' kadar al
 
-    response = requests.get(NEWS_API_URL, params=params)
-    return response.json().get("articles", []) if response.status_code == 200 else []
+    return list(news_list.values())  # queryset'i dict listesine dönüştür
+
+
+@email_verification_required
+def explore_view(request):
+    return render(request, "mains/explore.html")

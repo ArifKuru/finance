@@ -113,9 +113,66 @@
     font-size: 16px;
     color: #777;
     text-align: center;
-}
+}  /* Tooltip container */
+  .hint-button {
+    position: fixed;
+    bottom: 100px;
+    right: 100px;
+    z-index: 999;
+  }
+
+  .hint-button .btn {
+    border-radius: 50%;
+    padding: 15px 18px;
+    font-size: 16px;
+    position: relative;
+  }
+
+  /* Tooltip text */
+  .hint-button .tooltip-text {
+    visibility: hidden;
+    width: 120px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 5px 8px;
+    position: absolute;
+    bottom: 130%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 14px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Arrow */
+  .hint-button .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 6px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+  }
+
+  /* Show the tooltip on hover */
+  .hint-button:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+  }
 
 </style>
+<div class="hint-button">
+  <button class="btn btn-primary" id="analyze-button">
+    🔍
+  </button>
+  <div class="tooltip-text">Analyze News</div>
+</div>
 
 <div class="news-container mt-4">
     <h1 class="news-title">{{ news_item.title }}</h1>
@@ -125,7 +182,7 @@
         <img src="{{ news_item.image }}" alt="{{ news_item.title }}" class="news-image">
     {% endif %}
 
-    <div class="news-content">
+    <div class="news-content" id="news-content">
         {{ news_item.content|safe }}
     </div>
 </div>
@@ -156,5 +213,23 @@
 </div>
 
 
+<script>
+document.getElementById("analyze-button").addEventListener("click", async function () {
+    const content = document.querySelector(".news-content")?.innerText.trim();
+    if (!content) {
+        alert("İçerik bulunamadı!");
+        return;
+    }
 
+    try {
+        const response = await fetch(`/news/generate?prompt=${encodeURIComponent(content)}`);
+        const result = await response.text();
+
+        document.getElementById("news-content").innerHTML = result;
+    } catch (error) {
+        console.error("Hata:", error);
+        alert("Analiz alınırken bir hata oluştu.");
+    }
+});
+</script>
 {% endblock content %}

@@ -1,10 +1,28 @@
 from django.http import JsonResponse
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 
 from authapp.decorators import email_verification_required
 from profileapp.forms import ProfileForm
+from django.contrib.auth.models import User
 
+# Create your views here.
+@email_verification_required
+def visit_Profile(request,username):
+    visited_user=get_object_or_404(User,username=username)
+
+    if (visited_user==request.user):
+        form = ProfileForm(instance=visited_user.profile)
+
+        context = {
+            'form': form,
+        }
+        return render(request, "profile/profile.html", context)
+
+    context={
+        'visited': visited_user
+    }
+    return render(request,"profile/visit_Profile.html",context)
 
 @email_verification_required
 def profile(request):

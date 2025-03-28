@@ -79,18 +79,18 @@
 </div>
 
 <!-- Haberler Kısmı -->
-<div class="container">
+<div class="container" id="news-list">
     <h2 class="mb-4">The Wall Street Journal News</h2>
     <!-- 2 sütunlu grid (büyük ekranda 2, küçük ekranda 1) -->
     <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for item in news %}
+        {% for item in page_obj %}
+                {% if item.image %}
+
         <div class="col">
             <div class="d-flex news-item">
-                {% if item.image %}
                 <div class="me-3">
                     <img src="{{ item.image }}" alt="Haber Görseli" class="img-fluid news-img">
                 </div>
-                {% endif %}
                 <div class="flex-grow-1">
                     <!-- Haber Başlığı -->
                     <h5 class="news-title fw-bold mb-2">
@@ -113,7 +113,93 @@
                 </div>
             </div>
         </div>
+                {% endif %}
+
         {% endfor %}
+    <nav>
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Önceki</a>
+                </li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Sonraki</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
     </div>
 </div>
+ <script>
+document.addEventListener("DOMContentLoaded", function() {
+    function loadPage(url) {
+        fetch(url, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        })
+        .then(response => response.json())
+        .then(data => {
+            let newsList = document.getElementById("news-list");
+            newsList.innerHTML = ""; // Eski içerikleri temizle
+
+            // Haberleri güncelle
+            let content = '<div class="row row-cols-1 row-cols-md-2 g-4">';
+
+            data.news.forEach(news => {
+                if (!news.image) return; // RESİM YOKSA HABERİ ATLA! ❌
+                content += `
+                    <div class="col">
+                        <div class="d-flex news-item">
+                            ${news.image ? `<div class="me-3"><img src="${news.image}" alt="Haber Görseli" class="img-fluid news-img"></div>` : ""}
+                            <div class="flex-grow-1">
+                                <h5 class="news-title fw-bold mb-2">
+                                    <a href="/news/${news.id}">${news.title}</a>
+                                </h5>
+                                <p class="news-source mb-2">
+                                    📅 ${news.date} | 📰 ${news.site} | ✍️ ${news.author}
+                                </p>
+                                <p class="mb-2">${news.content.substring(0, 100)}...</p>
+                                <a href="/news/${news.id}" class="read-more">Read More</a>
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            content += '</div>';
+            newsList.innerHTML = content;
+
+            // Sayfalama düğmelerini güncelle
+            let pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
+            if (data.has_previous) {
+                pagination.innerHTML += `<li class="page-item"><a class="page-link page-btn" href="?page=${data.previous_page}">Önceki</a></li>`;
+            }
+            pagination.innerHTML += `<li class="page-item active"><span class="page-link">${data.page}</span></li>`;
+            if (data.has_next) {
+                pagination.innerHTML += `<li class="page-item"><a class="page-link page-btn" href="?page=${data.next_page}">Sonraki</a></li>`;
+            }
+
+            // Yeni düğmeler için event listener ekle
+            document.querySelectorAll(".page-btn").forEach(btn => {
+                btn.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    loadPage(this.href);
+                });
+            });
+        });
+    }
+
+    // İlk yüklemede butonlara event ekleyelim
+    document.querySelectorAll(".page-btn").forEach(btn => {
+        btn.addEventListener("click", function(e) {
+            e.preventDefault();
+            loadPage(this.href);
+        });
+    });
+});
+</script>
+
 {% endblock content %}
