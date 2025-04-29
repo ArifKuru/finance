@@ -5,6 +5,10 @@ from django.utils.dateparse import parse_datetime
 from django.shortcuts import render, get_object_or_404
 from news.models import SpecialNews, GeneralNews  # Uygulama adını değiştir
 from authapp.decorators import email_verification_required
+from rest_framework.generics import ListAPIView
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+from .serializers import SpecialNewsSerializer
 
 API_URL = "http://financialmodelingprep.com/stable/fmp-articles?apikey=cw7MEZ8NYCL8fZeBrcmkmRsS9CmYhmcR"
 
@@ -102,21 +106,17 @@ def get_related_to_symbol(symbol):
 
 @email_verification_required
 def special_news_list(request):
-    page_number = request.GET.get('page', 1)  # URL'den sayfa numarasını al
-    news_list = SpecialNews.objects.all().order_by('-date')  # En yeni haberleri sırala
+    return render(request, 'news/special_news.html')
 
-    paginator = Paginator(news_list, 10)  # Sayfa başına 10 haber göster
-    page_obj = paginator.get_page(page_number)
 
-    # API isteği için JSON formatında veri döndür
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':  # AJAX isteği mi kontrol et
-        news_data = [
-            {"title": news.title, "date": news.date.strftime('%Y-%m-%d'), "content": news.content}
-            for news in page_obj
-        ]
-        return JsonResponse({'news': news_data, 'has_next': page_obj.has_next(), 'has_previous': page_obj.has_previous()})
+class NewsPagination(PageNumberPagination):
+    page_size = 20
 
-    return render(request, 'news/special_news.html', {'page_obj': page_obj})
+class SpecialNewsAPI(ListAPIView):
+    queryset = SpecialNews.objects.filter(image__isnull=False).order_by('-date')
+    serializer_class = SpecialNewsSerializer
+    pagination_class = NewsPagination
+
 
 @email_verification_required
 def special_news_detail(request, id):

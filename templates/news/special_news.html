@@ -1,205 +1,166 @@
 {% extends 'partials/_mainBase.html' %}
 {% load static %}
+{% load news_extras %}
 
 {% block content %}
-
 <style>
-    /* Arka plan koyu renk ve metinler açık renk */
     body {
-        background-color: #2c2638;
+        background-color: #1e1e2f;
         color: #fff;
     }
 
-    /* Hero section için konumlandırma ve boyut */
     .hero-section {
         height: 400px;
-        background: url('https://picsum.photos/1200/600') center/cover no-repeat;
+        background: url("{% static 'images/news.jfif' %}") center/cover no-repeat;
         position: relative;
         margin-bottom: 3rem;
     }
-    /* Hero alanına yarı saydam katman ekleyerek metnin okunaklılığını artırma */
+
     .hero-overlay {
         position: absolute;
         top: 0;
         left: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0,0,0,0.5);
-    }
-    /* Hero içeriğini dikey ve yatay merkezliyoruz */
-    .hero-content {
-        position: relative;
-        z-index: 1; /* Overlay'ın üzerinde görünsün */
+        background-color: rgba(0,0,0,0.6);
     }
 
-    /* Kartların (haber satırlarının) alt ayracı */
-    .news-item {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        padding-bottom: 1rem;
-        margin-bottom: 1rem;
+    .hero-content {
+        position: relative;
+        z-index: 1;
     }
-    /* Haber görseli */
+
+    .news-card {
+        background-color: #2c2c3e;
+        border-radius: 10px;
+        overflow: hidden;
+        height: 100%;
+        transition: transform 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .news-card:hover {
+        transform: scale(1.01);
+    }
+
     .news-img {
-        max-width: 180px;
-        border-radius: 5px;
+        height: 180px;
+        object-fit: cover;
+        width: 100%;
     }
-    /* Haber başlık linkleri */
-    .news-title a {
+
+    .news-content {
+        padding: 1rem;
+        flex-grow: 1;
+    }
+
+    .news-title {
         color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 0.5rem;
         text-decoration: none;
     }
-    .news-title a:hover {
+
+    .news-title:hover {
         text-decoration: underline;
     }
-    /* Kaynak bilgisi */
-    .news-source {
-        color: #cfcfcf;
+
+    .news-meta {
         font-size: 0.85rem;
+        color: #bbb;
+        margin-bottom: 0.6rem;
     }
-    /* “Devamını Oku” linki */
+
     .read-more {
-        color: #ffca2c; /* Örnek sarı ton */
+        color: #ffc107;
         text-decoration: none;
+        font-size: 0.9rem;
     }
+
     .read-more:hover {
         text-decoration: underline;
     }
+    .news-card {
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+}
+.news-card.loaded {
+    opacity: 1;
+    transform: translateY(0);
+}
 </style>
 
-<!-- Hero Section (Banner) -->
-<div class="hero-section">
-    <!-- Yarı saydam katman -->
+<!-- HERO -->
+<div class="hero-section d-flex justify-content-center align-items-center text-center text-white">
     <div class="hero-overlay"></div>
-    <!-- İçerik -->
-    <div class="container h-100 d-flex flex-column justify-content-center align-items-center text-center hero-content">
-        <h1 class="display-4 fw-bold">Welcome to the World of Finance</h1>
-        <p class="lead">Current economic news, analyses, and more, all at your fingertips.</p>
-
+    <div class="container hero-content">
+        <h1 class="display-4 fw-bold">📊 Financial Insight</h1>
+        <p class="lead">Stay updated with the latest 20 financial news from around the world.</p>
     </div>
 </div>
 
-<!-- Haberler Kısmı -->
-<div class="container" id="news-list">
-    <h2 class="mb-4">The Wall Street Journal News</h2>
-    <!-- 2 sütunlu grid (büyük ekranda 2, küçük ekranda 1) -->
-    <div class="row row-cols-1 row-cols-md-2 g-4">
-        {% for item in page_obj %}
-                {% if item.image %}
 
-        <div class="col">
-            <div class="d-flex news-item">
-                <div class="me-3">
-                    <img src="{{ item.image }}" alt="Haber Görseli" class="img-fluid news-img">
-                </div>
-                <div class="flex-grow-1">
-                    <!-- Haber Başlığı -->
-                    <h5 class="news-title fw-bold mb-2">
-                        <a href="{% url 'news:special_news_detail' item.id %}">
-                            {{ item.title }}
-                        </a>
-                    </h5>
-                    <!-- Kaynak -->
-                    <p class="news-source mb-2">
-               📅 {{ item.date }} | 📰 {{ item.site }} | ✍️ {{ item.author }}
-                    </p>
-                    <!-- Açıklama / Özet -->
-                    <p class="mb-2">
-                        {{ item.content|truncatewords:30|safe }}...
-                    </p>
-                    <!-- Devamını Oku -->
-                    <a href="{% url 'news:special_news_detail' item.id %}" class="read-more">
-                        Read More
-                    </a>
-                </div>
-            </div>
-        </div>
-                {% endif %}
 
-        {% endfor %}
-    <nav>
-        <ul class="pagination">
-            {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Önceki</a>
-                </li>
-            {% endif %}
-            <li class="page-item active">
-                <span class="page-link">{{ page_obj.number }}</span>
-            </li>
-            {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">Sonraki</a>
-                </li>
-            {% endif %}
-        </ul>
+<div class="container pb-5" id="news-container">
+    <div class="row g-4" id="news-list"></div>
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center" id="pagination"></ul>
     </nav>
-    </div>
 </div>
- <script>
-document.addEventListener("DOMContentLoaded", function() {
-    function loadPage(url) {
-        fetch(url, {
-            headers: { "X-Requested-With": "XMLHttpRequest" }
-        })
-        .then(response => response.json())
+
+<script>
+function loadNews(page = 1) {
+    fetch(`/news/api/special-news/?page=${page}`)
+        .then(res => res.json())
         .then(data => {
-            let newsList = document.getElementById("news-list");
-            newsList.innerHTML = ""; // Eski içerikleri temizle
+            const list = document.getElementById("news-list");
+            list.innerHTML = '';
 
-            // Haberleri güncelle
-            let content = '<div class="row row-cols-1 row-cols-md-2 g-4">';
-
-            data.news.forEach(news => {
-                if (!news.image) return; // RESİM YOKSA HABERİ ATLA! ❌
-                content += `
-                    <div class="col">
-                        <div class="d-flex news-item">
-                            ${news.image ? `<div class="me-3"><img src="${news.image}" alt="Haber Görseli" class="img-fluid news-img"></div>` : ""}
-                            <div class="flex-grow-1">
-                                <h5 class="news-title fw-bold mb-2">
-                                    <a href="/news/${news.id}">${news.title}</a>
-                                </h5>
-                                <p class="news-source mb-2">
-                                    📅 ${news.date} | 📰 ${news.site} | ✍️ ${news.author}
-                                </p>
-                                <p class="mb-2">${news.content.substring(0, 100)}...</p>
-                                <a href="/news/${news.id}" class="read-more">Read More</a>
-                            </div>
+            data.results.forEach(item => {
+                const col = document.createElement('div');
+                col.className = 'col-12 col-md-6';
+                col.innerHTML = `
+                    <div class="news-card">
+                        <img src="${item.image}" class="news-img" alt="News Image">
+                        <div class="news-content">
+                            <a href="/news/detail/${item.id}" class="news-title">${item.title}</a>
+                            <p class="news-meta">📅 ${item.date} | 📰 ${item.site} | ✍️ ${item.author}</p>
+                            <p>${item.content.substring(0, 150)}...</p>
+                            <a href="/news/detail/${item.id}" class="read-more">Read more →</a>
                         </div>
                     </div>`;
+                list.appendChild(col);
+
+                // ✨ Animasyon efekti: yavaşça gelmesi için "loaded" class'ı ekle
+                setTimeout(() => {
+                    const card = col.querySelector('.news-card');
+                    if (card) card.classList.add('loaded');
+                }, 10);
             });
-            content += '</div>';
-            newsList.innerHTML = content;
 
-            // Sayfalama düğmelerini güncelle
-            let pagination = document.getElementById("pagination");
-            pagination.innerHTML = "";
-            if (data.has_previous) {
-                pagination.innerHTML += `<li class="page-item"><a class="page-link page-btn" href="?page=${data.previous_page}">Önceki</a></li>`;
+            // Pagination
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = '';
+            const currentPage = page;
+            const totalPages = Math.ceil(data.count / 20);
+
+            if (currentPage > 1) {
+                pagination.innerHTML += `<li class="page-item"><a class="page-link" onclick="loadNews(${currentPage - 1})" href="#">← Previous</a></li>`;
             }
-            pagination.innerHTML += `<li class="page-item active"><span class="page-link">${data.page}</span></li>`;
-            if (data.has_next) {
-                pagination.innerHTML += `<li class="page-item"><a class="page-link page-btn" href="?page=${data.next_page}">Sonraki</a></li>`;
+            pagination.innerHTML += `<li class="page-item active"><span class="page-link">${currentPage}</span></li>`;
+            if (currentPage < totalPages) {
+                pagination.innerHTML += `<li class="page-item"><a class="page-link" onclick="loadNews(${currentPage + 1})" href="#">Next →</a></li>`;
             }
-
-            // Yeni düğmeler için event listener ekle
-            document.querySelectorAll(".page-btn").forEach(btn => {
-                btn.addEventListener("click", function(e) {
-                    e.preventDefault();
-                    loadPage(this.href);
-                });
-            });
         });
-    }
+}
 
-    // İlk yüklemede butonlara event ekleyelim
-    document.querySelectorAll(".page-btn").forEach(btn => {
-        btn.addEventListener("click", function(e) {
-            e.preventDefault();
-            loadPage(this.href);
-        });
-    });
-});
+document.addEventListener("DOMContentLoaded", () => loadNews());
 </script>
 
-{% endblock content %}
+
+
+{% endblock %}
