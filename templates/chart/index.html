@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>TradingView-like Chart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://unpkg.com/regenerator-runtime@0.13.11/runtime.js"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.0.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    body {
+      background: #111827;
+      color: #e5e7eb;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    #controls {
+      padding: 1rem;
+      background: rgba(31, 41, 55, 0.9);
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #chart, #rsiChart, #volumeChart {
+      width: 100%;
+    }
+    #chart {
+      height: 60vh;
+      min-height: 300px;
+    }
+    #rsiChart, #volumeChart {
+      height: 20vh;
+      min-height: 100px;
+    }
+    select, button, input {
+      padding: 0.5rem;
+      border: 1px solid #4b5563;
+      border-radius: 4px;
+      background: #374151;
+      color: #e5e7eb;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    select:hover, button:hover, input:hover {
+      background: #4b5563;
+    }
+    #indicatorSelector {
+      height: 100px;
+    }
+    @media (max-width: 768px) {
+      #chart { height: 50vh; }
+      #rsiChart, #volumeChart { height: 25vh; }
+      #controls { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <select id="indicatorSelector" multiple>
+      <option value="sma">SMA 14</option>
+      <option value="ema">EMA 50</option>
+      <option value="rsi">RSI 14</option>
+      <option value="macd">MACD (12,26,9)</option>
+      <option value="bb">Bollinger Bands (20,2)</option>
+      <option value="ichimoku">Ichimoku Cloud</option>
+      <option value="stochastic">Stochastic Oscillator</option>
+      <option value="atr">ATR 14</option>
+      <option value="adx">ADX 14</option>
+      <option value="cci">CCI 20</option>
+    </select>
+    <select id="drawingToolSelector">
+      <option value="">– Select Drawing Tool –</option>
+      <option value="trendLine">Trend Çizgisi</option>
+      <option value="horizontalLine">Yatay Çizgi</option>
+      <option value="verticalLine">Dikey Çizgi</option>
+      <option value="dashedLine">Kesik Çizgiler</option>
+      <option value="parallelChannel">Paralel Kanal</option>
+      <option value="fibRetracement">Fibonacci Düzeltmesi</option>
+      <option value="fibChannel">Fibonacci Kanalı</option>
+      <option value="fibTimeZones">Fibonacci Zaman Dilimi</option>
+      <option value="fibSpeedFan">Fibonacci Hız Direnç Fanı</option>
+      <option value="fibCircles">Fibonacci Çemberleri</option>
+      <option value="fibSpiral">Fibonacci Spiral</option>
+      <option value="fibExtension">Trend Tabanlı Fib Uzantısı</option>
+      <option value="gannBox">Gann Kutusu</option>
+      <option value="gannSquare">Gann Karesi</option>
+      <option value="gannFan">Gann Fanı</option>
+    </select>
+    <input type="color" id="lineColorPicker" value="#6b7280" title="Line Color">
+    <input type="number" id="lineWidthPicker" min="1" max="5" value="2" title="Line Width">
+    <button id="themeToggle">Toggle Theme</button>
+    <button id="deleteLastDrawing">Delete Last Drawing</button>
+    <button id="zoomIn">Zoom In</button>
+    <button id="zoomOut">Zoom Out</button>
+    <button id="autoScale">Auto Scale</button>
+    <button id="snapshot">Take Snapshot</button>
+  </div>
+  <div id="chart"></div>
+  <div id="rsiChart"></div>
+  <div id="volumeChart"></div>
+  <script src="{% static 'chart/chart.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,614 @@
+{% extends 'partials/_mainBase.html' %}
+{% block content %}
+<style>
+    :root {
+        --main-bg: #2c2638;
+        --card-bg: #382f45;
+        --accent: #9b6dff;
+        --accent-hover: #8157e0;
+        --text-primary: #f0f0f0;
+        --text-secondary: #c7c7c7;
+        --danger: #ff5c7c;
+        --success: #4cd964;
+        --muted: #8a8294;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background-color: var(--main-bg);
+        color: var(--text-primary);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .post-card {
+        background-color: var(--card-bg);
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 1rem;
+    }
+
+    .user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #c17aff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: white;
+        font-size: 18px;
+        overflow: hidden;
+    }
+
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .post-meta {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .post-username {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 1.1rem;
+        margin: 0;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .post-username:hover {
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .post-timestamp {
+        color: var(--muted);
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    .post-content {
+        color: var(--text-primary);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .post-images {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .post-image {
+        height: 150px;
+        border-radius: 10px;
+        object-fit: cover;
+        width: 100%;
+        transition: transform 0.2s;
+        border: 2px solid rgba(255, 255, 255, 0.05);
+        cursor: pointer;
+    }
+
+    .post-image:hover {
+        transform: scale(1.03);
+    }
+
+    .post-tags {
+        margin-bottom: 0.5rem;
+    }
+
+    .tag-label {
+        margin-right: 8px;
+        color: var(--text-secondary);
+    }
+
+    .tag {
+        display: inline-block;
+        background: rgba(155, 109, 255, 0.2);
+        color: var(--accent);
+        border-radius: 20px;
+        padding: 4px 12px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        font-size: 0.85rem;
+        border: 1px solid rgba(155, 109, 255, 0.3);
+        transition: all 0.2s;
+    }
+
+    .tag:hover {
+        background: rgba(155, 109, 255, 0.3);
+    }
+
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.2s;
+        text-decoration: none;
+        margin-bottom: 1.5rem;
+    }
+
+    .back-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateX(-3px);
+        color: var(--text-primary);
+    }
+
+    .section-divider {
+        margin: 1.5rem 0;
+        height: 1px;
+        background: linear-gradient(to right, transparent, var(--border), transparent);
+    }
+
+    .comment-form {
+        margin-top: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .comment-textarea {
+        background-color: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        padding: 12px 15px;
+        transition: all 0.3s;
+        resize: none;
+    }
+
+    .comment-textarea:focus {
+        background-color: rgba(255, 255, 255, 0.08);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(155, 109, 255, 0.25);
+    }
+
+    .comment-textarea::placeholder {
+        color: var(--muted);
+    }
+
+    .btn-comment {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .btn-comment:hover {
+        background: var(--accent-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-cancel {
+        color: var(--muted);
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .btn-cancel:hover {
+        color: var(--text-primary);
+    }
+
+    .comment-section-title {
+        color: var(--text-primary);
+        font-size: 1.4rem;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .comment-wrapper {
+        margin-bottom: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .comment-item {
+        background-color: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border-left: 3px solid var(--accent);
+    }
+
+    .comment-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .comment-user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .comment-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), #c17aff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: white;
+        font-size: 14px;
+        overflow: hidden;
+    }
+
+    .comment-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .comment-user {
+        font-weight: 600;
+        color: var(--text-primary);
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .comment-user:hover {
+        color: var(--accent);
+    }
+
+    .comment-time {
+        color: var(--muted);
+        font-size: 0.85rem;
+    }
+
+    .comment-text {
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .reply-button {
+        color: var(--accent);
+        background: none;
+        border: none;
+        padding: 0;
+        font-size: 0.9rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: all 0.2s;
+    }
+
+    .reply-button:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+    .reply-wrapper {
+        margin-left: 1.5rem;
+        padding-left: 1rem;
+        border-left: 1px solid rgba(155, 109, 255, 0.3);
+        margin-top: 10px;
+    }
+
+    .reply-item {
+        background-color: rgba(255, 255, 255, 0.02);
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+
+    .login-prompt {
+        background-color: rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        border-radius: 12px;
+        color: var(--muted);
+        text-align: center;
+        border: 1px dashed var(--border);
+    }
+
+    .login-link {
+        color: var(--accent);
+        font-weight: 500;
+        transition: all 0.2s;
+    }
+
+    .login-link:hover {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+    .blob {
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        background: linear-gradient(135deg, rgba(155, 109, 255, 0.15), rgba(255, 92, 242, 0.15));
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: -1;
+    }
+
+    @media (max-width: 768px) {
+        .post-images {
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        }
+
+        .post-image {
+            height: 100px;
+        }
+    }
+</style>
+
+<!-- Decorative blobs -->
+<div class="blob" style="top: -100px; right: 20%;"></div>
+<div class="blob" style="bottom: -150px; left: 10%;"></div>
+
+<div class="container mt-5 pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <a href="{% url 'community:post_list' %}" class="back-button">
+                <i class="fas fa-arrow-left"></i> Back to all posts
+            </a>
+
+            <div class="post-card mb-4">
+                <div class="p-4">
+                    <div class="post-header">
+                        <div class="user-avatar">
+                            {% if post.user.profile.image %}
+                                <img src="{{ post.user.profile.image.url }}" alt="{{ post.user.username }}">
+                            {% else %}
+                                {{ post.user.username|first|upper }}
+                            {% endif %}
+                        </div>
+                        <div class="post-meta">
+                            <a href="{% url 'profile:visit_profile' post.user.username %}" class="post-username">{{ post.user.username }}</a>
+                            <p class="post-timestamp">{{ post.created_at|date:"M d, Y • H:i" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="post-content">
+                        {{ post.content|safe }}
+                    </div>
+
+                    {% if post.images.all %}
+                    <div class="post-images">
+                        {% for image in post.images.all %}
+                        <img src="{{ image.image.url }}" class="post-image" alt="Post image" />
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if post.tags.all %}
+                    <div class="post-tags">
+                        {% for tag in post.tags.all %}
+                        <span class="tag">{{ tag.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <form id="commentForm" class="comment-form">
+                <h5 class="mb-3">Leave a comment</h5>
+                {% csrf_token %}
+                <input type="hidden" name="parent_id" id="parent_id">
+                <div class="mb-3">
+                    <textarea style="color: white" name="text" class="form-control comment-textarea" rows="3" placeholder="Share your thoughts..." required></textarea>
+                </div>
+                <div class="d-flex align-items-center">
+                    <button type="submit" class="btn-comment">
+                        <i class="fas fa-paper-plane me-2"></i>Post Comment
+                    </button>
+                    <button type="button" class="btn-cancel ms-3 d-none" id="cancelReply">Cancel Reply</button>
+                </div>
+            </form>
+            {% else %}
+            <div class="login-prompt mt-4 mb-4">
+                <i class="fas fa-lock mb-2" style="font-size: 1.5rem;"></i>
+                <p class="mb-0">You must be <a href="#" class="login-link">logged in</a> to write a comment.</p>
+            </div>
+            {% endif %}
+
+            <div id="comment-list">
+                <h4 class="comment-section-title">
+                    <i class="fas fa-comments me-2"></i>Comments
+                </h4>
+                <div id="comments-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+<!-- Google Fonts -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const postId = "{{ post.id }}";
+    const commentForm = document.getElementById('commentForm');
+    const parentInput = document.getElementById('parent_id');
+    const cancelReplyBtn = document.getElementById('cancelReply');
+    const container = document.getElementById("comments-container");
+
+    // Load comments
+    function loadComments() {
+        fetch(`/community/api/comments/${postId}/`)
+            .then(res => res.json())
+            .then(data => {
+                container.innerHTML = "";
+                if (data.success) {
+                    if (data.comments.length === 0) {
+                        container.innerHTML = `
+                            <div class="text-center text-muted py-5">
+                                <i class="far fa-comment-dots mb-3" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                                <p>No comments yet. Be the first to comment!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    data.comments.forEach(comment => {
+                        const commentHTML = `
+                            <div class="comment-wrapper" data-comment-id="${comment.id}">
+                                <div class="comment-item">
+                                    <div class="comment-header">
+                                        <div class="comment-user-info">
+                                            <div class="comment-avatar">
+                                                ${comment.profile_image ?
+                                                    `<img src="${comment.profile_image}" alt="${comment.user}">` :
+                                                    `${comment.user.charAt(0).toUpperCase()}`
+                                                }
+                                            </div>
+                                            <a href="/profile/${comment.username}/" class="comment-user">${comment.user}</a>
+                                        </div>
+                                        <span class="comment-time">${comment.created_at}</span>
+                                    </div>
+                                    <div class="comment-text">${comment.text}</div>
+                                    <button class="reply-button" data-id="${comment.id}" data-username="${comment.username}">
+                                        <i class="fas fa-reply"></i> Reply
+                                    </button>
+                                </div>
+
+                                ${comment.replies.length > 0 ? `
+                                <div class="reply-wrapper">
+                                    ${comment.replies.map(reply => `
+                                        <div class="reply-item" data-comment-id="${reply.id}">
+                                            <div class="comment-header">
+                                                <div class="comment-user-info">
+                                                    <div class="comment-avatar">
+                                                        ${reply.profile_image ?
+                                                            `<img src="${reply.profile_image}" alt="${reply.user}">` :
+                                                            `${reply.user.charAt(0).toUpperCase()}`
+                                                        }
+                                                    </div>
+                                                    <a href="/profile/${reply.username}/" class="comment-user">${reply.user}</a>
+                                                </div>
+                                                <span class="comment-time">${reply.created_at}</span>
+                                            </div>
+                                            <div class="comment-text">${reply.text}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                ` : ''}
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', commentHTML);
+                    });
+
+                    bindReplyButtons();
+                }
+            });
+    }
+
+    // Bind reply buttons
+    function bindReplyButtons() {
+        document.querySelectorAll('.reply-button').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const commentId = this.dataset.id;
+                const commentUser = this.dataset.username;
+
+                parentInput.value = commentId;
+                cancelReplyBtn.classList.remove('d-none');
+
+                const textarea = document.querySelector('.comment-textarea');
+                textarea.placeholder = `Reply to ${commentUser}...`;
+                textarea.focus();
+
+                document.querySelector('.comment-form h5').textContent = `Reply to ${commentUser}`;
+
+                commentForm.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    }
+
+    // Cancel reply
+    if (cancelReplyBtn) {
+        cancelReplyBtn.addEventListener('click', function () {
+            parentInput.value = "";
+            cancelReplyBtn.classList.add('d-none');
+            document.querySelector('.comment-textarea').placeholder = "Share your thoughts...";
+            document.querySelector('.comment-form h5').textContent = "Leave a comment";
+        });
+    }
+
+    // Submit comment
+    if (commentForm) {
+        commentForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Posting...';
+            submitBtn.disabled = true;
+
+            const formData = new FormData(commentForm);
+
+            fetch(`/community/api/comments/${postId}/add/`, {
+                method: "POST",
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+
+                if (data.success) {
+                    commentForm.reset();
+                    parentInput.value = "";
+                    cancelReplyBtn.classList.add('d-none');
+                    document.querySelector('.comment-textarea').placeholder = "Share your thoughts...";
+                    document.querySelector('.comment-form h5').textContent = "Leave a comment";
+                    loadComments();
+                } else {
+                    alert(data.message || "Error while submitting comment.");
+                }
+            })
+            .catch(error => {
+                submitBtn.innerHTML = originalBtnText;
+                submitBtn.disabled = false;
+                alert("Network error occurred. Please try again.");
+            });
+        });
+    }
+
+    // Load initial comments
+    loadComments();
+
+    // Initialize image preview functionality
+    const postImages = document.querySelectorAll('.post-image');
+    postImages.forEach(img => {
+        img.addEventListener('click', function() {
+            // Here you could add a modal/lightbox to show the full-size image
+            // For simplicity, we're just showing the behavior
+            console.log('Image clicked:', this.src);
+        });
+    });
+});
+</script>
+{% endblock %}

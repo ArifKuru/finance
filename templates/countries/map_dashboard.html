@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>World Indicators Map</title>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+</head>
+<body>
+
+<h1>Macroeconomic Indicators - World View</h1>
+
+<!-- Harita alanları -->
+<div id="GDP_map" style="height: 500px; margin-bottom: 50px;"></div>
+<div id="GDP_per_capita_map" style="height: 500px; margin-bottom: 50px;"></div>
+<div id="Inflation_map" style="height: 500px; margin-bottom: 50px;"></div>
+
+<script>
+    const indicators = ["GDP", "GDP_per_capita", "Inflation"];
+
+    function drawMap(indicatorId, title, dataList) {
+        const countries = dataList.map(x => x.country);
+        const values = dataList.map(x => x.value);
+        const isoCodes = dataList.map(x => x.iso_code);
+        const texts = dataList.map(x => `${x.country}: ${x.value}`);
+
+        const data = [{
+            type: 'choropleth',
+            locationmode: 'ISO-3',
+            locations: isoCodes,
+            z: values,
+            text: texts,
+            colorscale: 'YlGnBu',
+            colorbar: { title: title }
+        }];
+
+        const layout = {
+            title: `${title} by Country`,
+            geo: {
+                showframe: false,
+                showcoastlines: false,
+                projection: { type: 'natural earth' }
+            }
+        };
+
+        Plotly.newPlot(indicatorId, data, layout);
+    }
+
+    indicators.forEach(indicator => {
+        fetch(`/countries/api/indicators/${indicator}/`)
+            .then(res => res.json())
+            .then(json => drawMap(`${indicator}_map`, json.indicator, json.data));
+    });
+</script>
+
+</body>
+</html>

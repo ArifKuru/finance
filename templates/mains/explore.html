@@ -12,7 +12,6 @@
         padding: 20px;
     }
 
-    /* HERO SECTION */
     .hero-section {
         background: linear-gradient(135deg, #3b3549, #4e3f68);
         padding: 50px;
@@ -23,25 +22,28 @@
         margin-bottom: 50px;
         flex-wrap: wrap;
     }
+
     .hero-text {
         max-width: 600px;
     }
+
     .hero-text h1 {
         font-size: 42px;
         color: white;
         margin-bottom: 20px;
     }
+
     .hero-text p {
         font-size: 18px;
         color: #ddd;
     }
+
     .hero-image img {
         width: 200px;
         border-radius: 10px;
         box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
     }
 
-    /* Card Grid */
     .section-title {
         font-size: 28px;
         margin: 40px 0 20px;
@@ -52,12 +54,13 @@
     .home-card {
         background-color: #3b3549;
         border-radius: 10px;
-        padding: 20px;
+        padding: 25px;
         color: white;
         text-align: center;
         margin-bottom: 20px;
         transition: transform 0.3s;
     }
+
     .home-card:hover {
         transform: translateY(-5px);
     }
@@ -65,6 +68,23 @@
     .home-card-icon {
         font-size: 40px;
         margin-bottom: 15px;
+    }
+
+    .main-card {
+        padding: 35px;
+        font-size: 1.2rem;
+    }
+
+    .sub-card-container {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .sub-card {
+        flex: 1 1 250px;
+        min-width: 200px;
     }
 </style>
 
@@ -83,32 +103,36 @@
                 </div>
             </div>
 
-            <!-- Quick Access Cards -->
+            <!-- Explore Sections -->
             <h2 class="section-title">Explore Sections</h2>
-            <div class="row">
-                <div class="col-md-4 col-sm-6">
-                    <div class="home-card">
-                        <div class="home-card-icon">📈</div>
-                        <h5>Stocks</h5>
-                        <p>View live stock prices and trends.</p>
-                        <a href="{% url 'crypto:stock_list' %}" class="btn btn-outline-light btn-sm mt-2">Go</a>
-                    </div>
+
+            <!-- Main Card -->
+            <div class="home-card main-card">
+                <div class="home-card-icon">💰</div>
+                <h3>Currencies</h3>
+                <p>Follow and analyze fiat & crypto currencies in real-time.</p>
+                <a href="{% url 'currencies:currency_list' %}" class="btn btn-outline-light btn-sm mt-2">Explore</a>
+            </div>
+
+            <!-- Sub Cards -->
+            <div class="sub-card-container mt-4">
+                <div class="home-card sub-card">
+                    <div class="home-card-icon">📈</div>
+                    <h5>Stocks</h5>
+                    <p>Live stock data and trends.</p>
+                    <a href="{% url 'crypto:stock_list' %}" class="btn btn-outline-light btn-sm mt-2">View</a>
                 </div>
-                <div class="col-md-4 col-sm-6">
-                    <div class="home-card">
-                        <div class="home-card-icon">💰</div>
-                        <h5>Cryptocurrencies</h5>
-                        <p>Follow BTC, ETH, and more.</p>
-                        <a href="{% url 'currencies:currency_list' %}" class="btn btn-outline-light btn-sm mt-2">Go</a>
-                    </div>
+                <div class="home-card sub-card">
+                    <div class="home-card-icon">🪙</div>
+                    <h5>Cryptos</h5>
+                    <p>Monitor Bitcoin, Ethereum & altcoins.</p>
+                    <a href="{% url 'crypto:currency_list' %}" class="btn btn-outline-light btn-sm mt-2">View</a>
                 </div>
-                <div class="col-md-4 col-sm-6">
-                    <div class="home-card">
-                        <div class="home-card-icon">📊</div>
-                        <h5>Market Insights</h5>
-                        <p>Read financial news & analytics.</p>
-                        <a href="{% url 'crypto:index_list' %}" class="btn btn-outline-light btn-sm mt-2">Go</a>
-                    </div>
+                <div class="home-card sub-card">
+                    <div class="home-card-icon">📊</div>
+                    <h5>Indexes</h5>
+                    <p>Track global financial indexes.</p>
+                    <a href="{% url 'crypto:index_list' %}" class="btn btn-outline-light btn-sm mt-2">View</a>
                 </div>
             </div>
 

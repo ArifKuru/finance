@@ -11,8 +11,6 @@ from itertools import chain
 
 
 def currency_list(request):
-    fetch_and_store_special_news()
-    fetch_and_store_general_news()
     currency_pairs = [
         "EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
         "EURJPY", "GBPJPY", "CHFJPY", "EURCHF", "EURCAD", "GBPCAD", "AUDJPY", "AUDNZD",
@@ -37,15 +35,12 @@ def currency_list(request):
 # Belirli bir döviz biriminin detay verilerini göster
 def currency_detail(request, currency_id):
     # 1) Veritabanından döviz bilgilerini al
-    fetch_and_store_general_news()
     currency = get_object_or_404(Currency, pk=currency_id)
     data = currency.data.all().order_by('-timestamp')  # Örnek: En son veriyi çekmek
     related_items = chain(
         get_related_to_symbol(currency.fromCurrency),
         get_related_to_symbol(currency.toCurrency)
     )
-
-
     # 3) Şablona verileri gönder
     context = {
         'currency': currency,

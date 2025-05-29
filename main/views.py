@@ -5,15 +5,17 @@ from authapp.decorators import email_verification_required
 
 import requests
 
+from community.models import Post, PostImage, Tag, Comment
 from news.models import SpecialNews
 from news.views import fetch_and_store_general_news, fetch_and_store_special_news
 
-
 @email_verification_required
 def home(request):
+    posts = Post.objects.all().order_by('-created_at')[:3]  # sadece son 3 post
     articles=get_news(3)
     context = {
-        "articles": articles
+        "articles": articles,
+        "posts":posts
     }
     return render(request, 'index.html',context)
 

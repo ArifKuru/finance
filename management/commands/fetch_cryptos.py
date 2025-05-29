@@ -3,6 +3,8 @@ import time
 import django
 import os
 
+from news.views import fetch_and_store_general_news, fetch_and_store_special_news
+
 # Django projesini tanıt
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'financev1.settings')
 django.setup()
@@ -49,4 +51,5 @@ def fetch_all_currencies():
         time.sleep(0.5)  # API'yı boğmamak için küçük bir gecikme
 
 if __name__ == "__main__":
+
     fetch_all_currencies()

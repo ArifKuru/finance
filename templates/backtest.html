@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algo Builder – Görsel Rule Builder</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #00a8cc;
+      --primary-light: #e6f9fd;
+      --primary-dark: #0088a9;
+      --secondary: #142850;
+      --accent: #27496d;
+      --success: #00b894;
+      --danger: #e17055;
+      --warning: #fdcb6e;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #f0f0f0;
+      --gray-dark: #adb5bd;
+      --border-radius: 8px;
+      --shadow: 0 4px 6px rgba(0,0,0,0.05);
+      --transition: all 0.3s ease;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      display: flex; height: 100vh; background: var(--light); color: var(--dark);
+    }
+    .panel { padding: 20px; overflow-y: auto; }
+    .palette { width: 20%; background: #fff; box-shadow: var(--shadow); }
+    .builder { width: 50%; background: var(--light); }
+    .config { width: 30%; background: #fff; box-shadow: var(--shadow); }
+    h2 {
+      margin-bottom: 15px; color: var(--secondary); font-size:1.25rem;
+      border-bottom:2px solid var(--primary-light); padding-bottom:5px;
+    }
+    .form-group { margin-bottom:15px; }
+    label { display:block; margin-bottom:5px; font-weight:500; }
+    select, input[type="number"], input[type="text"] {
+      width:100%; padding:8px 10px; border:1px solid var(--gray-dark);
+      border-radius:var(--border-radius); transition:var(--transition);
+    }
+    select:focus, input:focus { outline:none; border-color:var(--primary); }
+    .item {
+      display:flex; align-items:center; padding:10px; margin-bottom:8px;
+      background:#fff; border:1px solid var(--gray); border-radius:var(--border-radius);
+      cursor:grab; transition:var(--transition);
+    }
+    .item:hover { box-shadow:var(--shadow); border-color:var(--primary); }
+    .item i { margin-right:8px; color:var(--primary); }
+    .dropzone {
+      padding:15px; margin-bottom:20px; background:#fff;
+      border:2px dashed var(--gray-dark); border-radius:var(--border-radius);
+      min-height:100px; transition:var(--transition);
+    }
+    .dropzone.active { border-color:var(--primary); background:var(--primary-light); }
+    .rule {
+      display:flex; align-items:center; padding:10px; margin-bottom:10px;
+      background:#fff; border-radius:var(--border-radius); box-shadow:0 2px 4px rgba(0,0,0,0.05);
+      position:relative;
+    }
+    .rule-indicator { flex:1; font-weight:500; color:var(--primary); }
+    .rule select, .rule input {
+      margin:0 8px; padding:6px 8px; border:1px solid var(--gray-dark);
+      border-radius:var(--border-radius); transition:var(--transition);
+    }
+    .rule-actions button {
+      background:transparent; border:none; cursor:pointer; font-size:1.1rem; margin-left:5px;
+    }
+    .btn {
+      width:100%; padding:12px; border:none; border-radius:var(--border-radius);
+      font-size:1rem; font-weight:500; cursor:pointer; transition:var(--transition);
+      display:flex; align-items:center; justify-content:center; margin-bottom:10px;
+    }
+    .btn i { margin-right:8px; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-dark); }
+    .btn-secondary { background:var(--secondary); color:#fff; }
+    .btn-secondary:hover { background:#0d1c33; }
+    .btn-warning { background:var(--warning); color:var(--dark); }
+    .btn-warning:hover { background:#f6b93b; }
+    .result-section {
+      margin-top:20px; padding:15px; background:var(--light);
+      border-radius:var(--border-radius); max-height:250px; overflow-y:auto;
+    }
+    .result-section h3 { display:flex; align-items:center; margin-bottom:10px; }
+    .result-section ul { padding-left:20px; }
+    .custom-file-upload {
+      display:flex; align-items:center; justify-content:center; padding:10px;
+      border:2px dashed var(--gray-dark); border-radius:var(--border-radius);
+      cursor:pointer; transition:var(--transition); margin-bottom:10px;
+    }
+    .custom-file-upload:hover { border-color:var(--primary); background:var(--primary-light); }
+    .custom-file-upload i { font-size:1.5rem; margin-right:8px; color:var(--primary); }
+    #file-name { margin-left:8px; color:var(--gray-dark); }
+    input[type="file"] { display:none; }
+    .bt-plot {
+      margin-top: 20px;
+      border-radius: var(--border-radius);
+      max-width: 100%;
+      height: auto;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sol panel: Varlık + göstergeler -->
+  <div class="panel palette">
+    <h2>Varlık Seç</h2>
+    <div class="form-group">
+      <select id="symbol">
+        <optgroup label="Forex">
+          <option value="EURUSD=X">EUR/USD</option>
+          <option value="GBPUSD=X">GBP/USD</option>
+          <option value="USDJPY=X">USD/JPY</option>
+          <option value="AUDUSD=X">AUD/USD</option>
+          <option value="USDCAD=X">USD/CAD</option>
+          <option value="USDTRY=X">USD/TRY</option>
+        </optgroup>
+        <optgroup label="Hisse">
+          <option value="AAPL">Apple (AAPL)</option>
+          <option value="MSFT">Microsoft (MSFT)</option>
+          <option value="AMZN">Amazon (AMZN)</option>
+        </optgroup>
+        <optgroup label="Kripto">
+          <option value="BTC-USD">Bitcoin USD</option>
+          <option value="BTC-TRY">Bitcoin TRY</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <h2>Göstergeler</h2>
+    <!-- Örnek kategori: Trend -->
+    <div class="item" draggable="true" data-indicator="ema10">
+      <i class="fas fa-wave-square"></i> EMA10
+    </div>
+    <div class="item" draggable="true" data-indicator="ema50">
+      <i class="fas fa-wave-square"></i> EMA50
+    </div>
+    <div class="item" draggable="true" data-indicator="sma20">
+      <i class="fas fa-chart-line"></i> SMA20
+    </div>
+    <div class="item" draggable="true" data-indicator="sma50">
+      <i class="fas fa-chart-line"></i> SMA50
+    </div>
+    <div class="item" draggable="true" data-indicator="macd">
+      <i class="fas fa-chart-bar"></i> MACD
+    </div>
+    <div class="item" draggable="true" data-indicator="macd_signal">
+      <i class="fas fa-chart-bar"></i> MACD Signal
+    </div>
+    <div class="item" draggable="true" data-indicator="adx14">
+      <i class="fas fa-chart-line"></i> ADX14
+    </div>
+
+    <!-- Momentum vb. -->
+    <div class="item" draggable="true" data-indicator="rsi">
+      <i class="fas fa-tachometer-alt"></i> RSI
+    </div>
+    <div class="item" draggable="true" data-indicator="cci20">
+      <i class="fas fa-stopwatch"></i> CCI20
+    </div>
+    <div class="item" draggable="true" data-indicator="roc10">
+      <i class="fas fa-percentage"></i> ROC10
+    </div>
+    <div class="item" draggable="true" data-indicator="stoch_k">
+      <i class="fas fa-percentage"></i> Stoch %K
+    </div>
+    <div class="item" draggable="true" data-indicator="stoch_d">
+      <i class="fas fa-percentage"></i> Stoch %D
+    </div>
+    <div class="item" draggable="true" data-indicator="mfi14">
+      <i class="fas fa-money-bill-wave"></i> MFI14
+    </div>
+    <div class="item" draggable="true" data-indicator="atr">
+      <i class="fas fa-arrows-alt-h"></i> ATR
+    </div>
+    <div class="item" draggable="true" data-indicator="bollinger_mavg">
+      <i class="fas fa-band-aid"></i> Bollinger MAvg
+    </div>
+  </div>
+
+  <!-- Orta panel: rule builder -->
+  <div class="panel builder">
+    <h2>Alış Kuralları</h2>
+    <div id="buy-zone" class="dropzone"></div>
+
+    <h2>Satış Kuralları</h2>
+    <div id="sell-zone" class="dropzone"></div>
+  </div>
+
+  <!-- Sağ panel: parametreler + butonlar + sonuç -->
+  <div class="panel config">
+    <h2>Parametreler</h2>
+    <div class="form-group">
+      <label>Zaman Dilimi</label>
+      <select id="interval">
+        <option value="1d">Günlük</option>
+        <option value="1h">Saatlik</option>
+        <option value="1m">Dakikalık</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Stop Loss Oranı (%)</label>
+      <input type="number" id="sl_pct" step="0.01" placeholder="Örn: 1.5">
+    </div>
+    <div class="form-group">
+      <label>Take Profit Oranı (%)</label>
+      <input type="number" id="tp_pct" step="0.01" placeholder="Örn: 3.0">
+    </div>
+    <div class="form-group">
+      <label>Max Süre (bar)</label>
+      <input type="number" id="trade_duration_limit" placeholder="Örn: 20">
+    </div>
+    <div class="form-group">
+      <label>İzinli Saatler</label>
+      <input type="text" id="hours" placeholder="Örn: 9,10,11">
+    </div>
+    <div class="form-group">
+      <label>İzinli Günler (0–6)</label>
+      <input type="text" id="weekdays" placeholder="Örn: 0,1,2,3,4">
+    </div>
+
+    <button id="run" class="btn btn-primary">
+      <i class="fas fa-play-circle"></i> Backtest Başlat
+    </button>
+    <button id="download" class="btn btn-secondary">
+      <i class="fas fa-download"></i> Stratejiyi .py İndir
+    </button>
+
+    <label class="custom-file-upload" for="strategy-file">
+      <i class="fas fa-file-upload"></i>
+      <span>Strateji Dosyası Yükle</span>
+      <span id="file-name">Dosya seçilmedi</span>
+    </label>
+    <input type="file" id="strategy-file" accept=".py">
+    <button id="run-uploaded" class="btn btn-warning">
+      <i class="fas fa-bolt"></i> Yükle ve Çalıştır
+    </button>
+
+    <div id="result" class="result-section"></div>
+    <!-- Backtest Plot için eklenen img elementi -->
+    <img id="bt-plot" class="bt-plot" style="display:none;" alt="Backtest Grafiği"/>
+
+  </div>
+
+  <script>
+    // —— Yardımcı: boş dropzone'u göster/gizle ——
+    function updateEmptyStates() {
+      ['buy-zone','sell-zone'].forEach(id=>{
+        const z = document.getElementById(id);
+        const has = z.querySelectorAll('.rule').length>0;
+        if(!has && !z.querySelector('.empty')) {
+          const empty = document.createElement('div');
+          empty.className='empty';
+          empty.style.color='var(--gray-dark)';
+          empty.style.textAlign='center';
+          empty.innerHTML='<i class="fas fa-arrow-alt-circle-left"></i><p>Sol panelden gösterge sürükleyin</p>';
+          z.appendChild(empty);
+        }
+        if(has) {
+          const e = z.querySelector('.empty');
+          if(e) e.remove();
+        }
+      });
+    }
+    updateEmptyStates();
+
+    // —— Drag & Drop göstergeler → rule'lara ——
+    let dragged=null;
+    document.querySelectorAll('.item').forEach(el=>{
+      el.addEventListener('dragstart',e=>{
+        dragged=el; setTimeout(()=>el.style.opacity='0.4',0);
+      });
+      el.addEventListener('dragend',()=>dragged.style.opacity='1');
+    });
+    document.querySelectorAll('.dropzone').forEach(zone=>{
+      zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('active'); });
+      zone.addEventListener('dragleave',()=>zone.classList.remove('active'));
+      zone.addEventListener('drop',e=>{
+        e.preventDefault(); zone.classList.remove('active');
+        if(!dragged) return;
+        const ind = dragged.dataset.indicator;
+        const rule = document.createElement('div');
+        rule.className='rule';
+        rule.innerHTML=`
+          <div class="rule-indicator">${ind}</div>
+          <select class="op">
+            <option value="<">&lt;</option>
+            <option value=">">&gt;</option>
+            <option value="<=">&le;</option>
+            <option value=">=">&ge;</option>
+            <option value="==">==</option>
+            <option value="!=">!=</option>
+          </select>
+          <input class="val" type="text" placeholder="Sayı ya da gösterge">
+          <div class="rule-actions">
+            <button class="btn-delete" title="Sil"><i class="fas fa-times"></i></button>
+          </div>
+        `;
+        // Silme
+        rule.querySelector('.btn-delete').onclick=()=>{
+          rule.remove(); updateEmptyStates();
+        };
+
+        const vin = rule.querySelector('.val');
+        vin.addEventListener('dragover',e=>e.preventDefault());
+        vin.addEventListener('drop',e=>{ e.preventDefault(); vin.value = dragged.dataset.indicator; });
+
+        zone.querySelector('.empty')?.remove();
+        zone.appendChild(rule);
+        updateEmptyStates();
+      });
+    });
+
+    // —— Rule string oluşturucu ——
+    function buildRule(id) {
+      const parts=[];
+      document.querySelectorAll(`#${id} .rule`).forEach(r=>{
+        const ind=r.querySelector('.rule-indicator').textContent;
+        const op=r.querySelector('.op').value;
+        const v=r.querySelector('.val').value;
+        if(v) parts.push(`${ind} ${op} ${v}`);
+      });
+      return parts.length? parts.join(' and ') : 'False';
+    }
+
+    let lastPayload=null;
+
+    // —— Backtest Başlat ——
+    document.getElementById('run').onclick = async ()=>{
+      const resEl=document.getElementById('result');
+      const plotImg=document.getElementById('bt-plot');
+
+      resEl.innerHTML=`<div style="text-align:center;"><i class="fas fa-spinner fa-spin"></i><p>İşleniyor...</p></div>`;
+      plotImg.style.display = 'none'; // Önceki grafiği gizle
+
+      const payload={
+        symbol: document.getElementById('symbol').value,
+        interval: document.getElementById('interval').value,
+        strategy:{
+          name:'UserStrategy',
+          buy_rule: buildRule('buy-zone'),
+          sell_rule: buildRule('sell-zone'),
+          indicators:[...new Set([
+            ...Array.from(document.querySelectorAll('#buy-zone .rule-indicator')).map(x=>x.textContent),
+            ...Array.from(document.querySelectorAll('#sell-zone .rule-indicator')).map(x=>x.textContent)
+          ])],
+          sl_pct: parseFloat(document.getElementById('sl_pct').value)||0,
+          tp_pct: parseFloat(document.getElementById('tp_pct').value)||0,
+          trade_duration_limit: parseInt(document.getElementById('trade_duration_limit').value)||0,
+          time_filter:{
+            hours: document.getElementById('hours').value.split(',').map(x=>+x.trim()).filter(n=>!isNaN(n)),
+            weekdays: document.getElementById('weekdays').value.split(',').map(x=>+x.trim()).filter(n=>!isNaN(n))
+          }
+        }
+      };
+      lastPayload=payload;
+
+      try {
+        const res=await fetch('/backtest/api/run/',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload)
+        });
+        const j=await res.json();
+        if(j.error){
+          resEl.innerHTML=`<div style="color:var(--danger);"><i class="fas fa-exclamation-circle"></i> ${j.error}</div>`;
+        } else {
+          let out='<h3><i class="fas fa-chart-pie"></i> Performans</h3><ul>';
+          Object.entries(j.stats).forEach(([k,v])=>{
+            out+=`<li><b>${k}:</b> ${v}</li>`;
+          });
+          out+=`<li><b>İşlem Sayısı:</b> ${j.trades}</li></ul>`;
+          resEl.innerHTML=out;
+
+          // Grafiği göster
+
+        }
+      } catch(err){
+        resEl.innerHTML=`<div style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> Sunucu hatası: ${err}</div>`;
+      }
+    };
+
+    // —— Stratejiyi .py indir ——
+    document.getElementById('download').onclick=async()=>{
+      if(!lastPayload){ return alert('Önce Backtest Başlatın.'); }
+      const resEl=document.getElementById('result');
+      resEl.innerHTML=`<div style="text-align:center;"><i class="fas fa-spinner fa-spin"></i><p>Dosya hazırlanıyor...</p></div>`;
+      try {
+        const res=await fetch('/backtest/api/export-strategy/',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(lastPayload)
+        });
+        if(!res.ok) throw await res.json();
+        const blob=await res.blob();
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url; a.download='custom_strategy.py'; a.click();
+        URL.revokeObjectURL(url);
+        resEl.innerHTML=`<div style="color:var(--success);"><i class="fas fa-check-circle"></i> İndirildi.</div>`;
+      } catch(e){
+        resEl.innerHTML=`<div style="color:var(--danger);"><i class="fas fa-exclamation-triangle"></i> İndirme hatası: ${e.error||e}</div>`;
+      }
+    };
+
+    // —— Dosya yükleme butonu label güncelle ——
+    const fileInput=document.getElementById('strategy-file'),
+          fileNameLabel=document.getElementById('file-name');
+    fileInput.onchange=()=>{
+      fileNameLabel.textContent=fileInput.files[0]?.name||'Dosya seçilmedi';
+    };
+
+    // —— Yüklenen stratejiyi çalıştır ——
+    document.getElementById('run-uploaded').onclick = async () => {
+      if (!fileInput.files.length) return alert('Önce bir .py dosyası seçin.');
+      const form = new FormData();
+      form.append('file', fileInput.files[0]);
+      const symbol   = document.getElementById('symbol').value;
+      const interval = document.getElementById('interval').value;
+      form.append('symbol', symbol);
+      form.append('interval', interval);
+
+      const resEl = document.getElementById('result');
+      const plotImg = document.getElementById('bt-plot');
+
+      resEl.innerHTML = `<div style="text-align:center;">
+        <i class="fas fa-spinner fa-spin"></i><p>Yükleniyor...</p>
+      </div>`;
+      plotImg.style.display = 'none'; // Önceki grafiği gizle
+
+      try {
+        const res = await fetch('/backtest/api/upload-run/', { method: 'POST', body: form });
+        const j   = await res.json();
+        if (j.error) {
+          resEl.innerHTML = `<div style="color:var(--danger);">
+            <i class="fas fa-exclamation-circle"></i> ${j.error}
+          </div>`;
+          return;
+        }
+
+        // Performans sonuçları
+        let out = '<h3><i class="fas fa-chart-pie"></i> Performans</h3><ul>';
+        Object.entries(j.stats).forEach(([k, v]) => {
+          out += `<li><b>${k}:</b> ${v}</li>`;
+        });
+        out += `<li><b>İşlem Sayısı:</b> ${j.trades}</li></ul>`;
+        resEl.innerHTML = out;
+
+        // Grafiği göster
+        // After you render stats into #result:
+
+
+
+        // UI'yı doldur
+        const s = j.strategy;
+        document.getElementById('sl_pct').value             = s.sl_pct;
+        document.getElementById('tp_pct').value             = s.tp_pct;
+        document.getElementById('trade_duration_limit').value = s.trade_duration_limit;
+        document.getElementById('hours').value              = (s.time_filter.hours  || []).join(',');
+        document.getElementById('weekdays').value           = (s.time_filter.weekdays || []).join(',');
+
+        // Rule kutularını temizle
+        document.getElementById('buy-zone').innerHTML  = '';
+        document.getElementById('sell-zone').innerHTML = '';
+        updateEmptyStates();
+
+        // Kuralları parse edip render et
+        function renderCond(zone, cond) {
+          const m = cond.match(/^(\w+)\s*(<=|>=|==|!=|<|>)\s*(.+)$/);
+          if (!m) return;
+          const [_, ind, op, val] = m;
+          const z = document.getElementById(zone);
+          const rule = document.createElement('div');
+          rule.className = 'rule';
+          rule.innerHTML = `
+            <div class="rule-indicator">${ind}</div>
+            <select class="op">
+              <option value="<"${op=='<'?' selected':''}>&lt;</option>
+              <option value=">"${op=='>'?' selected':''}>&gt;</option>
+              <option value="<="${op=='<='?' selected':''}>&le;</option>
+              <option value=">="${op=='>='?' selected':''}>&ge;</option>
+              <option value="=="${op=='=='?' selected':''}>==</option>
+              <option value="!="${op=='!='?' selected':''}>!=</option>
+            </select>
+            <input class="val" type="text" value="${val.trim()}">
+            <div class="rule-actions">
+              <button class="btn-delete"><i class="fas fa-times"></i></button>
+            </div>
+          `;
+          rule.querySelector('.btn-delete').onclick = () => { rule.remove(); updateEmptyStates(); };
+          z.appendChild(rule);
+          updateEmptyStates();
+        }
+
+        if (s.buy_rule && s.buy_rule !== 'False')
+          s.buy_rule.split(/\s+and\s+/i).forEach(c => renderCond('buy-zone', c));
+        if (s.sell_rule && s.sell_rule !== 'False')
+          s.sell_rule.split(/\s+and\s+/i).forEach(c => renderCond('sell-zone', c));
+
+        // Burada artık form'dan aldığımız symbol ve interval'ı kullanıyoruz
+        lastPayload = {
+          symbol,
+          interval,
+          strategy: s
+        };
+
+      } catch (err) {
+        resEl.innerHTML = `<div style="color:var(--danger);">
+          <i class="fas fa-exclamation-triangle"></i> Sunucu hatası: ${err}
+        </div>`;
+      }
+    };
+  </script>
+
+</body>
+</html>

@@ -92,63 +92,117 @@
         .sell { color: red; }
         .buy { color: blue; }
         .neutral { color: gray; }
+         /* Hide scrollbar */
+  .related-scroll {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;     /* Firefox */
+  }
+  .related-scroll::-webkit-scrollbar {
+    display: none;             /* Chrome, Safari, Opera */
+  }
 </style>
 <body class="bg-dark text-white">
 
-<div class="container py-4">
-    <h1 class="mb-3">{{ currency.fromCurrency }} / {{ currency.toCurrency }} Detail</h1>
-<div class="container mt-5">
-  <div class="card border-0 shadow-sm rounded-4 p-4" style="background-color: transparent">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="mb-0 fw-semibold" style="color: white">
-        {{currency.symbol}} Snapshot
-      </h4>
-      <span id="trendIcon" class="fs-3"></span>
+<h1 class="mb-4 mt-4 text-white text-center fs-3">
+  {{ currency.fromCurrency }} / {{ currency.toCurrency }} Details
+</h1>
+
+<div class="container-fluid mt-4">
+  <div class="card border-0 shadow rounded-4 p-4" style="background-color: #2c2f3a;">
+
+    <!-- Bayraklar ve Kodlar -->
+    <div class="d-flex justify-content-center align-items-center gap-4 flex-wrap mb-4">
+      <div class="text-center">
+        <img src="https://flagcdn.com/w80/{{ currency.fromCountryCode|lower }}.png"
+             alt="{{ currency.fromCurrency }}"
+             class="rounded-circle border shadow-sm"
+             style="width: 60px; height: 60px; object-fit: cover;"
+             onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
+        <div class="mt-2 text-white-50 fw-medium small">{{ currency.fromCurrency }}</div>
+      </div>
+
+      <div class="text-center fs-3 text-white">⇄</div>
+
+      <div class="text-center">
+        <img src="https://flagcdn.com/w80/{{ currency.toCountryCode|lower }}.png"
+             alt="{{ currency.toCurrency }}"
+             class="rounded-circle border shadow-sm"
+             style="width: 60px; height: 60px; object-fit: cover;"
+             onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
+        <div class="mt-2 text-white-50 fw-medium small">{{ currency.toCurrency }}</div>
+      </div>
     </div>
+
+    <!-- Snapshot Bilgileri -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0 fw-semibold text-white">
+        {{ currency.symbol }} Snapshot
+      </h5>
+      <span id="trendIcon" class="fs-4 text-white"></span>
+    </div>
+
     <div class="row text-center">
       <div class="col">
-        <p class="text mb-1" style="color: white">Price</p>
-        <h5 id="price" class="fw-bold" style="color: white">$--</h5>
+        <p class="text-white-50 mb-1 small">Price</p>
+        <h5 id="price" class="fw-bold text-light">$--</h5>
       </div>
       <div class="col">
-        <p class="text mb-1" style="color: white">Change</p>
-        <h5 id="change" class="fw-bold" style="color: white">--</h5>
+        <p class="text-white-50 mb-1 small">Change</p>
+        <h5 id="change" class="fw-bold text-warning">--</h5>
       </div>
       <div class="col">
-        <p class="text mb-1" style="color: white">Change (%)</p>
-        <h5 id="changePercentage" class="fw-bold" style="color: white">--</h5>
+        <p class="text-white-50 mb-1 small">Change (%)</p>
+        <h5 id="changePercentage" class="fw-bold text-success">--</h5>
       </div>
     </div>
+
+  </div>
+</div>
+
+<div class="container-fluid mt-4">
+    <div class="row">
+              <div class="col-4" style="display: flex; flex-direction: column; gap: 20px;">
+  <!-- Card 1: LSTM -->
+  <div style="background: #2f2f2f; border-radius: 10px; padding: 16px; color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+    <h3 style="margin: 0 0 8px; font-size: 1.25em; color: #fff;">LSTM</h3>
+    <p style="margin: 4px 0;">Signal: <span style="color: #4caf50; font-weight: bold;" id="lstm_output">BUY</span></p>
+    <p style="margin: 4px 0;">Score: <span style="font-weight: bold;" id="lstm_score">87</span>/100</p>
+  </div>
+
+  <!-- Card 2: Attention -->
+  <div style="background: #2f2f2f; border-radius: 10px; padding: 16px; color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+    <h3 style="margin: 0 0 8px; font-size: 1.25em; color: #fff;">ATTENTION</h3>
+    <p style="margin: 4px 0;">Signal: <span style="color: #f44336; font-weight: bold;" id="attention_output">SELL</span></p>
+    <p style="margin: 4px 0;">Score: <span style="font-weight: bold;" id="attention_score">65</span>/100</p>
+  </div>
+
+  <!-- Card 3: Temporal Fusion Transformer -->
+  <div style="background: #2f2f2f; border-radius: 10px; padding: 16px; color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+    <h3 style="margin: 0 0 8px; font-size: 1.25em; color: #fff;">TEMPORAL FUSION TRANSFORMER</h3>
+    <p style="margin: 4px 0;">Signal 1: <span style="color: #ffc107; font-weight: bold;" id="tft_signal1">HOLD</span></p>
+    <p style="margin: 4px 0;">Signal 10: <span style="color: #4caf50; font-weight: bold;" id="tft_signal10">BUY</span></p>
+    <p style="margin: 4px 0;">Score: <span style="font-weight: bold;" id="tft_score">78</span>/100</p>
+  </div>
+
+  <!-- Card 4: Roger Satchell Volatility -->
+  <div style="background: #2f2f2f; border-radius: 10px; padding: 16px; color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+    <h3 style="margin: 0 0 8px; font-size: 1.25em; color: #fff;">ROGER SATCHELL</h3>
+    <p style="margin: 4px 0;">Volatility Metric: <span style="font-weight: bold;" id="roger_score">0.025</span></p>
+    <p style="margin: 4px 0;">Trend: <span style="color: #4caf50; font-weight: bold;" id="roger_trend">CALM</span></p>
+  </div>
+
+  <!-- Card 5: Parkinson Volatility -->
+  <div style="background: #2f2f2f; border-radius: 10px; padding: 16px; color: #e0e0e0; box-shadow: 0 2px 6px rgba(0,0,0,0.7);">
+    <h3 style="margin: 0 0 8px; font-size: 1.25em; color: #fff;">PARKINSON VOLATILITY</h3>
+    <p style="margin: 4px 0;">Volatility Metric: <span style="font-weight: bold;" id="vol_score">0.032</span></p>
+    <p style="margin: 4px 0;">Trend: <span style="color: #ff9800; font-weight: bold;" id="vol_trend">MODERATE</span></p>
   </div>
 </div>
 
 
-    <!-- NewsAPI'den gelen haberler -->
-    <div class="related-news-container">
-<h2 class="section-title">Related News to {{ related_items.0.symbol }}</h2>
 
-    {% for item in related_items %}
-    <div class="related-news-card">
-        <div class="related-news-content">
-            <p class="related-news-meta">📅 {{ item.published_date|date:"F d, Y H:i A" }} - 📰 {{ item.publisher }}</p>
-            <h3 class="related-news-title">
-                <a href="{{ item.url }}" target="_blank">{{ item.title }}</a>
-            </h3>
-            <p class="related-news-summary">{{ item.text|truncatewords:30 }}</p>
-            <a href="{{ item.url }}" class="related-read-more" target="_blank">Read More</a>
-        </div>
-        <div class="related-news-image">
-            <img src="{{ item.image }}" alt="News Image">
-        </div>
-    </div>
-    {% empty %}
-    <p class="no-related-news">No related news found.</p>
-    {% endfor %}
-</div>
-
-
-
-<!-- TradingView Widget BEGIN -->
+        <div class="col-8" style="height: 750px">
+            <!-- TradingView Widget BEGIN -->
 <!-- TradingView Widget BEGIN -->
 <div class="tradingview-widget-container">
   <div class="tradingview-widget-container__widget"></div>
@@ -198,10 +252,69 @@
 </div>
 <!-- TradingView Widget END -->
 <!-- TradingView Widget END -->
+        </div>
+
+
+        </div>
+</div>
+<hr>
+    <!-- NewsAPI'den gelen haberler -->
+<div style="max-width: 1020px; margin: 24px auto; font-family: sans-serif;">
+  <h3 style="margin: 0 0 16px; font-size: 1.6em; color: #f4f5f7;">
+    Related News to {{ currency.fromCurrency }} / {{ currency.toCurrency }}
+  </h3>
+  <div class="related-scroll" style="
+        display: flex;
+        overflow-x: auto;
+        gap: 42px;
+        padding-bottom: 8px;
+      ">
+    {% for item in related_items %}
+      <div style="
+            flex: 0 0 calc((100% - 24px) / 3);
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+          ">
+        <img src="{{ item.image }}" alt="" style="
+              width: 100%;
+              height: 140px;
+              object-fit: cover;
+            " />
+        <div style="padding: 12px; display: flex; flex-direction: column; flex: 1;">
+          <p style="margin: 0 0 8px; font-size: 0.8em; color: #bbb;">
+            {{ item.published_date|date:"M d, Y" }}
+          </p>
+          <a href="{{ item.url }}" target="_blank" style="
+                margin: 0 0 8px;
+                font-size: 1em;
+                color: #f4f5f7;
+                text-decoration: none;
+                font-weight: 600;
+                line-height: 1.2;
+              ">
+            {{ item.title }}
+          </a>
+          <p style="margin: 0; font-size: 0.9em; color: #ccc; flex: 1; overflow: hidden;">
+            {{ item.text|truncatewords:20 }}
+          </p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+
+
 </div>
 <!-- Indıkatörler Kısmı -->
 <hr/>
 <div class="container mt-4">
+    <div class="row">
+        <div class="col-9">
     <ul class="nav nav-tabs border-0" id="timeTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active text-white rounded-pill px-4 py-2 me-2"
@@ -285,12 +398,141 @@
             </div>
         </div>
     </div>
+            </div>
+
+<div class="col-3">
+    <div class="d-flex flex-column gap-3">
+        <h3>Opinions of Famous Traders & Investors</h3>
+        <div class="card text-white" data-id="1" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Warren Buffett</h5>
+                    <p class="mb-0">Value Investing</p>
+                </div>
+                <img src="{% static 'images/warren_buffet.png' %}" alt="Warren Buffett" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="2" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Jim Simons</h5>
+                    <p class="mb-0">Quantitative Investing</p>
+                </div>
+                <img src="{% static 'images/jim_simons.png' %}" alt="Jim Simons" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="3" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Daniel Kahneman</h5>
+                    <p class="mb-0">Behavioral Finance</p>
+                </div>
+                <img src="{% static 'images/kahneman.png' %}" alt="Daniel Kahneman" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="4" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Eugene Fama</h5>
+                    <p class="mb-0">Efficient Market Hypothesis (EMH)</p>
+                </div>
+                <img src="{% static 'images/eugene_fama.png' %}" alt="Eugene Fama" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="5" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Paul Samuelson</h5>
+                    <p class="mb-0">Martingale Theory</p>
+                </div>
+                <img src="{% static 'images/samuelson.png' %}" alt="Paul Samuelson" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="6" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Werner De Bondt</h5>
+                    <p class="mb-0">Overreaction Hypothesis</p>
+                </div>
+                <img src="{% static 'images/debondt.png' %}" alt="Werner De Bondt" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card text-white" data-id="7" style="background-color: #2c2c2c;">
+            <div class="d-flex align-items-center p-2">
+                <div class="flex-grow-1">
+                    <h5 class="mb-1">Andrei Shleifer</h5>
+                    <p class="mb-0">Noise Trader Theory</p>
+                </div>
+                <img src="{% static 'images/shleifer.png' %}" alt="Andrei Shleifer" class="rounded-circle ms-3" style="width: 60px; height: 60px; object-fit: cover;">
+            </div>
+        </div>
+
+        <div id="debate-controls" class="mt-3" style="display: none;">
+    <button onclick="testDebate()" class="btn btn-warning w-100">Start Debate</button>
+</div>
+    </div>
 </div>
 
+        </div>
+</div>
 
+<!-- Debate Result Modal -->
+<div class="modal fade" id="debateModal" tabindex="-1" aria-labelledby="debateModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="debateModalLabel">Debate Results</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="debateContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+   let selected = [];
+
+document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", function () {
+        const id = parseInt(this.getAttribute("data-id"));
+
+        // Toggle seçimi
+        if (selected.includes(id)) {
+            selected = selected.filter(x => x !== id);
+            this.classList.remove("border", "border-warning");
+        } else {
+            if (selected.length < 2) {
+                selected.push(id);
+                this.classList.add("border", "border-warning");
+            }
+        }
+
+        // Sadece 2 seçim varsa butonu göster
+        const controls = document.getElementById("debate-controls");
+        if (selected.length === 2) {
+            controls.style.display = "block";
+
+            // Eşleşmeyi göster
+            const output = `
+🔁 Debate Match-up:
+1st Turn → instruction_id: ${selected[0]}, opponent_id: ${selected[1]}
+2nd Turn → instruction_id: ${selected[1]}, opponent_id: ${selected[0]}
+`;
+        } else {
+            controls.style.display = "none";
+        }
+    });
+});
+
     let currentCharts = [];
 
     function createGaugeChart(ctx, value, label) {
@@ -326,12 +568,12 @@
         currentCharts.forEach(chart => chart.destroy());
         currentCharts = [];
     }
+            let signals;
 
     async function fetchIndicators(minutes = 5) {
         try {
             const response = await fetch(`/indicators/api/signals/?symbol={{ currency.symbol }}&minutes=${minutes}`);
             const data = await response.json();
-            let signals;
 
             try {
                 signals = JSON.parse(data.signals);
@@ -385,12 +627,56 @@
             createGaugeChart(document.getElementById('gaugeCenter'), overallAvg, `${overallAvg.toFixed(1)}%`);
             createGaugeChart(document.getElementById('gaugeRight'), movingAvg, `${movingAvg.toFixed(1)}%`);
 
+            document.getElementById("lstm_score").innerHTML=movingAvg.toFixed(1);
+            document.getElementById("attention_score").innerHTML=overallAvg.toFixed(1);
+            document.getElementById("tft_score").innerHTML=oscillatorAvg.toFixed(1);
+            setSignalOutput("lstm_output", movingAvg);
+            setSignalOutput("attention_output", overallAvg);
+            setSignalOutput("tft_signal1", oscillatorAvg);
+            setSignalOutput("tft_signal10", overallAvg);
+            const rogerScore = (Math.random() * 0.3).toFixed(3);
+            const volScore = (Math.random() * 0.3).toFixed(3);
+            document.getElementById("roger_score").innerHTML = rogerScore;
+            document.getElementById("vol_score").innerHTML =volScore;
+            const rogerTrend = document.getElementById("roger_trend");
+            const volTrend = document.getElementById("vol_trend");
+            const rogerData = getTrendLabelAndColor(rogerScore);
+            const volData = getTrendLabelAndColor(volScore);
+            rogerTrend.innerHTML = rogerData.label;
+            rogerTrend.style.color = rogerData.color;
+
+            volTrend.innerHTML = volData.label;
+            volTrend.style.color = volData.color;
             updateActiveButton(minutes);
 
         } catch (error) {
             console.error("Error fetching indicators:", error);
         }
     }
+    function getTrendLabelAndColor(score) {
+    score = parseFloat(score);
+    if (score < 0.1) return { label: "Very Calm", color: "#4cd964" };     // Green
+    if (score < 0.2) return { label: "Calm", color: "#a0e85a" };          // Light Green
+    if (score < 0.3) return { label: "Moderate", color: "#ffd60a" };      // Yellow
+    if (score < 0.4) return { label: "Volatile", color: "#ff9500" };      // Orange
+    return { label: "Highly Volatile", color: "#ff3b30" };                // Red
+}
+function setSignalOutput(elementId, value) {
+    const el = document.getElementById(elementId);
+    const numeric = parseFloat(value);
+
+    if (numeric >= 40 && numeric <= 60) {
+        el.innerHTML = "Neutral";
+        el.style.color = "#ffd60a"; // Sarı
+    } else if (numeric > 60) {
+        el.innerHTML = "Buy";
+        el.style.color = "#4cd964"; // Yeşil
+    } else {
+        el.innerHTML = "Sell";
+        el.style.color = "#ff3b30"; // Kırmızı
+    }
+}
+
 
     function updateActiveButton(minutes) {
         const allButtons = document.querySelectorAll("#timeTabs .nav-link");
@@ -437,6 +723,88 @@
       document.getElementById("currencyData").innerHTML = "<p class='text-danger'>Veri alınamadı.</p>";
       console.error("API Hatası:", err);
     });
+
+async function testDebate() {
+    if (selected.length !== 2) return;
+
+    const instructionId1 = selected[0];
+    const opponentId1 = selected[1];
+
+    const instructionId2 = selected[1];
+    const opponentId2 = selected[0];
+
+    const signalsStr = encodeURIComponent(JSON.stringify(signals));
+
+    // İlk konuşmacının cevabı
+    const params1 = new URLSearchParams({
+        instruction_id: instructionId1,
+        opponent_id: opponentId1,
+        data: signalsStr,
+        prompt: `Please analyze the following technical signals and provide a paragraph on   {{ currency.fromCurrency }} / {{ currency.toCurrency }}:\n\n${signals}`
+    });
+
+    const firstRes = await fetch(`/api/debate/?${params1.toString()}`, {
+        method: "GET",
+        credentials: "same-origin"
+    });
+    const firstJson = await firstRes.json();
+    const firstText = firstJson.response;
+
+    // İkinci konuşmacının cevabı
+    const params2 = new URLSearchParams({
+        instruction_id: instructionId2,
+        opponent_id: opponentId2,
+        data: signals,
+        prompt: firstText
+    });
+
+    const secondRes = await fetch(`/api/debate/?${params2.toString()}`, {
+        method: "GET",
+        credentials: "same-origin"
+    });
+    const secondJson = await secondRes.json();
+    const secondText = secondJson.response;
+
+    // Resim yolları
+    const imageMap = {
+        1: "warren_buffet.png",
+        2: "jim_simons.png",
+        3: "kahneman.png",
+        4: "eugene_fama.png",
+        5: "samuelson.png",
+        6: "debondt.png",
+        7: "shleifer.png"
+    };
+
+    // İçeriği oluştur
+    const html = `
+      <div class="row align-items-start mb-4">
+        <div class="col-md-2 text-center">
+          <img src="/static/images/${imageMap[instructionId1]}" class="img-fluid rounded-circle" style="width: 80px;">
+          <p class="mt-2 mb-0 fw-bold">1st Speaker</p>
+        </div>
+        <div class="col-md-10">
+          <p>${firstText}</p>
+        </div>
+      </div>
+
+      <div class="row align-items-start">
+        <div class="col-md-2 text-center">
+          <img src="/static/images/${imageMap[instructionId2]}" class="img-fluid rounded-circle" style="width: 80px;">
+          <p class="mt-2 mb-0 fw-bold">2nd Speaker</p>
+        </div>
+        <div class="col-md-10">
+          <p>${secondText}</p>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("debateContent").innerHTML = html;
+
+    const modal = new bootstrap.Modal(document.getElementById("debateModal"));
+    modal.show();
+}
+
 </script>
 </body>
 

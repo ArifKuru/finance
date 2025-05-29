@@ -29,4 +29,10 @@ urlpatterns = [
     path('indicators/', include('indicators.urls')),  # Main app'in URL'lerini dahil et
     path('chat/', include('chat.urls')),  # Financev1 app'in URL'lerini dahil et
     path('asset/', include('crypto.urls')),  # Financev1 app'in URL'lerini dahil et
+    path('community/',include('community.urls')),
+    path('ckeditor/', include('ckeditor_uploader.urls')),
+    path('countries/',include('countries.urls')),
+    path('api/',include('api.urls')),
+    path('backtest/',include('backtest.urls')),
+    path('chart/',include('chart.urls'))
               ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

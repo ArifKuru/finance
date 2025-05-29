@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django_countries',
     'rest_framework',
+    'ckeditor',
     #LOCAL APPS
     'authapp.apps.AuthappConfig',
     'main.apps.MainConfig',
@@ -49,6 +50,10 @@ INSTALLED_APPS = [
     'news.apps.NewsConfig',
     'chat.apps.ChatConfig',
     'crypto.apps.CryptoConfig',
+    'community.apps.CommunityConfig',
+    'api.apps.ApiConfig',
+    'backtest.apps.BacktestConfig',
+    'chart.apps.ChartConfig'
 ]
 
 MIDDLEWARE = [
@@ -143,6 +148,21 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 MEDIA_URL= '/media/'
 MEDIA_ROOT=os.path.join(BASE_DIR,"media")
 
+
+CKEDITOR_UPLOAD_PATH = "uploads/"
+
+# (Varsa) rich text toolbar ayarı da eklenebilir:
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'Full',  # veya Custom da olur
+        'height': 300,
+        'width': '100%',
+        'contentsCss': ['/static/css/ckeditor-custom.css'],  # 💡 Buraya dikkat
+        'bodyClass': 'ckeditor-body',  # Gerekirse ek stil kontrolü
+    }
+}
+
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
@@ -152,3 +172,5 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'kuru.arif2000@gmail.com'  # Gmail adresiniz
 EMAIL_HOST_PASSWORD = 'kbia csfc ekpb rmvt'  # Gmail şifreniz veya uygulama şifreniz
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
