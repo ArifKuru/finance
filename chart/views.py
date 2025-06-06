@@ -5,11 +5,6 @@ from django.http import JsonResponse
 import yfinance as yf
 import pandas as pd
 import traceback
-
-
-def index(request):
-    return render(request, 'chart/index.html')
-
 # chart/views.py
 
 from django.shortcuts import render
@@ -17,6 +12,11 @@ from django.http import JsonResponse
 import yfinance as yf
 import pandas as pd
 import traceback
+
+def index(request):
+    return render(request, 'chart/index.html')
+
+
 
 def index(request):
     return render(request, 'chart/index.html')

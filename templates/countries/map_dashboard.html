@@ -2,55 +2,212 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>World Indicators Map</title>
-<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+        .map-container {
+            height: 500px;
+            margin-bottom: 50px;
+            border: 1px solid #ccc;
+        }
+        .error-message {
+            color: red;
+            font-weight: bold;
+        }
+        .loading {
+            font-style: italic;
+            color: #666;
+        }
+    </style>
 </head>
 <body>
+    <h1>Macroeconomic Indicators - World View</h1>
 
-<h1>Macroeconomic Indicators - World View</h1>
+    <div id="Financial_Assets_%GDP_map" class="map-container"></div>
+    <div id="Health_%GDP_map" class="map-container"></div>
+    <div id="Unemployment_map" class="map-container"></div>
 
-<!-- Harita alanları -->
-<div id="GDP_map" style="height: 500px; margin-bottom: 50px;"></div>
-<div id="GDP_per_capita_map" style="height: 500px; margin-bottom: 50px;"></div>
-<div id="Inflation_map" style="height: 500px; margin-bottom: 50px;"></div>
-
-<script>
-    const indicators = ["GDP", "GDP_per_capita", "Inflation"];
-
-    function drawMap(indicatorId, title, dataList) {
-        const countries = dataList.map(x => x.country);
-        const values = dataList.map(x => x.value);
-        const isoCodes = dataList.map(x => x.iso_code);
-        const texts = dataList.map(x => `${x.country}: ${x.value}`);
-
-        const data = [{
-            type: 'choropleth',
-            locationmode: 'ISO-3',
-            locations: isoCodes,
-            z: values,
-            text: texts,
-            colorscale: 'YlGnBu',
-            colorbar: { title: title }
-        }];
-
-        const layout = {
-            title: `${title} by Country`,
-            geo: {
-                showframe: false,
-                showcoastlines: false,
-                projection: { type: 'natural earth' }
-            }
+    <script>
+        // Comprehensive ISO-2 to ISO-3 mapping
+        const iso2ToIso3 = {
+            "TR": "TUR", // Türkiye
+            "US": "USA", // United States
+            "DE": "DEU", // Germany
+            "FR": "FRA", // France
+            "JP": "JPN", // Japan
+            "CN": "CHN", // China
+            "IN": "IND", // India
+            "BR": "BRA", // Brazil
+            "GB": "GBR", // United Kingdom
+            "RU": "RUS", // Russian Federation
+            "MX": "MEX", // Mexico
+            "KR": "KOR", // South Korea
+            "ZA": "ZAF", // South Africa
+            "IT": "ITA", // Italy
+            "AU": "AUS", // Australia
+            "ES": "ESP", // Spain
+            "ID": "IDN", // Indonesia
+            "SA": "SAU", // Saudi Arabia
+            "AR": "ARG"  // Argentina
         };
 
-        Plotly.newPlot(indicatorId, data, layout);
-    }
+        const indicatorTitles = {
+            "Financial_Assets_%GDP": "Financial Assets (% of GDP)",
+            "Health_%GDP": "Health Expenditure (% of GDP)",
+            "Unemployment": "Unemployment Rate"
+        };
 
-    indicators.forEach(indicator => {
-        fetch(`/countries/api/indicators/${indicator}/`)
-            .then(res => res.json())
-            .then(json => drawMap(`${indicator}_map`, json.indicator, json.data));
-    });
-</script>
+        const indicators = ["Financial_Assets_%GDP", "Health_%GDP", "Unemployment"];
 
+        function drawMap(indicatorId, title, dataList) {
+            if (!dataList || !Array.isArray(dataList) || dataList.length === 0) {
+                console.error(`No data for ${title}`);
+                document.getElementById(indicatorId).innerHTML = `<p class="error-message">No data available for ${title}</p>`;
+                return;
+            }
+
+            // Process data and ensure consistent array lengths
+            const processedData = dataList
+                .map(item => ({
+                    country: decodeURIComponent(item.country.replace(/\\u([\dA-F]{4})/g, (m, c) => String.fromCharCode(parseInt(c, 16)))),
+                    iso_code: iso2ToIso3[item.iso_code] || item.iso_code,
+                    value: parseFloat(item.value)
+                }))
+                .filter(item => item.iso_code && item.iso_code.length === 3 && !isNaN(item.value));
+
+            const countries = processedData.map(x => x.country);
+            const isoCodes = processedData.map(x => x.iso_code);
+            const values = processedData.map(x => x.value);
+            const texts = processedData.map(x => `${x.country}: ${x.value}`);
+
+            // Log unmapped ISO codes
+            const unmappedCodes = dataList
+                .filter(item => !iso2ToIso3[item.iso_code] && item.iso_code)
+                .map(item => item.iso_code);
+            if (unmappedCodes.length > 0) {
+                console.warn(`Unmapped ISO codes for ${title}: ${unmappedCodes.join(', ')}`);
+            }
+
+            // Log data for debugging
+            console.log(`Rendering ${title}:`, { countries, isoCodes, values, texts });
+
+            if (isoCodes.length === 0) {
+                console.error(`No valid ISO-3 codes for ${title}`);
+                document.getElementById(indicatorId).innerHTML = `<p class="error-message">No valid country codes for ${title}</p>`;
+                return;
+            }
+
+            const data = [{
+                type: 'choropleth',
+                locationmode: 'ISO-3',
+                locations: isoCodes,
+                z: values,
+                text: texts,
+                colorscale: 'YlGnBu',
+                autocolorscale: false,
+                reversescale: false,
+                marker: {
+                    line: { color: 'rgb(180,180,180)', width: 0.5 }
+                },
+                colorbar: {
+                    title: title,
+                    titleside: 'right',
+                    tickformat: title.includes('%') ? '.1f%' : '.1f'
+                },
+                hovertemplate: '%{text}<br>%{z}<extra></extra>'
+            }];
+
+            const layout = {
+                title: {
+                    text: `${title} by Country`,
+                    font: { size: 20 },
+                    x: 0.5,
+                    xanchor: 'center'
+                },
+                geo: {
+                    showframe: false,
+                    showcoastlines: true,
+                    coastlinecolor: 'rgb(100,100,100)',
+                    projection: { type: 'natural earth' },
+                    landcolor: 'rgb(240,240,240)',
+                    showland: true,
+                    showcountries: true,
+                    countrycolor: 'rgb(150,150,150)'
+                },
+                margin: { t: 80, b: 20, l: 20, r: 20 }
+            };
+
+            Plotly.newPlot(indicatorId, data, layout, { responsive: true });
+        }
+
+        // Add loading state
+        indicators.forEach(indicator => {
+            document.getElementById(`${indicator}_map`).innerHTML = '<p class="loading">Loading...</p>';
+        });
+
+        // Test with hardcoded data (uncomment to test)
+        /*
+        drawMap('Financial_Assets_%GDP_map', 'Financial Assets (% of GDP)', [
+            {"country": "T\u00fcrkiye", "iso_code": "TR", "value": 63.47},
+            {"country": "United States", "iso_code": "US", "value": 184.79},
+            {"country": "Germany", "iso_code": "DE", "value": 77.77},
+            {"country": "France", "iso_code": "FR", "value": 93.92},
+            {"country": "Japan", "iso_code": "JP", "value": 163.89},
+            {"country": "China", "iso_code": "CN", "value": 140.24},
+            {"country": "India", "iso_code": "IN", "value": 51.88},
+            {"country": "Brazil", "iso_code": "BR", "value": 66.03},
+            {"country": "United Kingdom", "iso_code": "GB", "value": 135.51},
+            {"country": "Russian Federation", "iso_code": "RU", "value": 54.83},
+            {"country": "Mexico", "iso_code": "MX", "value": 28.18},
+            {"country": "Korea, Republic of", "iso_code": "KR", "value": 131.56},
+            {"country": "South Africa", "iso_code": "ZA", "value": 128.84},
+            {"country": "Italy", "iso_code": "IT", "value": 88.19},
+            {"country": "Australia", "iso_code": "AU", "value": 128.44},
+            {"country": "Spain", "iso_code": "ES", "value": 129.36},
+            {"country": "Indonesia", "iso_code": "ID", "value": 36.42},
+            {"country": "Saudi Arabia", "iso_code": "SA", "value": 43.7},
+            {"country": "Argentina", "iso_code": "AR", "value": 13.82}
+        ]);
+        */
+
+        // Fetch all indicators in parallel
+        Promise.all(
+            indicators.map(indicator =>
+                fetch(`/countries/api/indicators/${encodeURIComponent(indicator)}/`)
+                    .then(res => {
+                        if (!res.ok) {
+                            throw new Error(`Failed to fetch ${indicator}: ${res.status}`);
+                        }
+                        return res.json();
+                    })
+                    .then(json => {
+                        // Handle both array and object responses
+                        const data = Array.isArray(json) ? json : json.data || [];
+                        return { indicator, data };
+                    })
+                    .catch(error => {
+                        console.error(`Error fetching ${indicator}:`, error);
+                        return { indicator, error: true };
+                    })
+            )
+        ).then(results => {
+            results.forEach(({ indicator, data, error }) => {
+                const indicatorId = `${indicator}_map`;
+                if (error || !data || data.length === 0) {
+                    document.getElementById(indicatorId).innerHTML = `<p class="error-message">Error loading data for ${indicator}</p>`;
+                    return;
+                }
+                drawMap(indicatorId, indicatorTitles[indicator] || indicator, data);
+            });
+        }).catch(error => {
+            console.error('Error in fetching indicators:', error);
+        });
+    </script>
 </body>
 </html>

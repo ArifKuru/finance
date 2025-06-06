@@ -11,7 +11,7 @@ function applyTheme() {
   const txt = dark ? '#d1d5db' : '#1f2937';
   const gridColor = dark ? 'rgba(75,85,99,0.3)' : 'rgba(229,231,235,0.3)';
 
-  chart.applyOptions({
+  chartv2.applyOptions({
     layout: { background: { color: bg }, textColor: txt, fontSize: 12 },
     grid: { vertLines: { color: gridColor }, horzLines: { color: gridColor } },
     crosshair: { vertLine: { color: txt }, horzLine: { color: txt } }
@@ -31,7 +31,7 @@ function applyTheme() {
 }
 
 // 3) Create charts
-const chart = LightweightCharts.createChart(document.getElementById('chart'), {
+const chartv2 = LightweightCharts.createChart(document.getElementById('chart'), {
   layout: { background: { color: '#ffffff' }, textColor: '#000000', fontSize: 12 },
   grid: { vertLines: { color: '#e5e7eb' }, horzLines: { color: '#e5e7eb' } },
   timeScale: { timeVisible: true, secondsVisible: false, borderColor: '#6b7280' },
@@ -40,7 +40,7 @@ const chart = LightweightCharts.createChart(document.getElementById('chart'), {
   handleScroll: true,
   handleScale: true
 });
-const candleSeries = chart.addCandlestickSeries({
+const candleSeries = chartv2.addCandlestickSeries({
   upColor: '#22c55e', downColor: '#ef4444',
   borderVisible: false, wickVisible: true,
   wickUpColor: '#22c55e', wickDownColor: '#ef4444'
@@ -75,7 +75,7 @@ let chartData = [], closePrices = [], volumeData = [], dataLoaded = false;
 
 async function fetchData() {
   try {
-    const response = await fetch('/data/?symbol=EURUSD=X&interval=1h&period=100d');
+    const response = await fetch('/chart/data/?symbol=EURUSD=X&interval=1h&period=100d');
     if (!response.ok) throw new Error(`HTTP error ${response.status}`);
     const raw = await response.json();
 
@@ -93,7 +93,7 @@ async function fetchData() {
 
     candleSeries.setData(chartData);
     volumeSeries.setData(volumeData);
-    chart.timeScale().fitContent();
+    chartv2.timeScale().fitContent();
   } catch (e) {
     console.error('Fetch/data error', e);
     alert('Veri yüklenemedi, test verisiyle devam ediliyor.');
@@ -111,7 +111,7 @@ async function fetchData() {
 
     candleSeries.setData(chartData);
     volumeSeries.setData(volumeData);
-    chart.timeScale().fitContent();
+    chartv2.timeScale().fitContent();
   }
 }
 fetchData();
@@ -384,20 +384,20 @@ document.getElementById('indicatorSelector').addEventListener('change', e => {
 
   // Clear existing indicators
   activeIndicators.forEach(ind => {
-    if (ind.series) chart.removeSeries(ind.series);
-    if (ind.macdSignal) chart.removeSeries(ind.macdSignal);
-    if (ind.bbUpper) chart.removeSeries(ind.bbUpper);
-    if (ind.bbLower) chart.removeSeries(ind.bbLower);
+    if (ind.series) chartv2.removeSeries(ind.series);
+    if (ind.macdSignal) chartv2.removeSeries(ind.macdSignal);
+    if (ind.bbUpper) chartv2.removeSeries(ind.bbUpper);
+    if (ind.bbLower) chartv2.removeSeries(ind.bbLower);
     if (ind.rsiSeries) {
       const index = rsiSeries.indexOf(ind.rsiSeries);
       if (index !== -1) rsiSeries.splice(index, 1);
       rsiChart.removeSeries(ind.rsiSeries);
     }
-    if (ind.ichimokuTenkan) chart.removeSeries(ind.ichimokuTenkan);
-    if (ind.ichimokuKijun) chart.removeSeries(ind.ichimokuKijun);
-    if (ind.ichimokuSenkouA) chart.removeSeries(ind.ichimokuSenkouA);
-    if (ind.ichimokuSenkouB) chart.removeSeries(ind.ichimokuSenkouB);
-    if (ind.ichimokuChikou) chart.removeSeries(ind.ichimokuChikou);
+    if (ind.ichimokuTenkan) chartv2.removeSeries(ind.ichimokuTenkan);
+    if (ind.ichimokuKijun) chartv2.removeSeries(ind.ichimokuKijun);
+    if (ind.ichimokuSenkouA) chartv2.removeSeries(ind.ichimokuSenkouA);
+    if (ind.ichimokuSenkouB) chartv2.removeSeries(ind.ichimokuSenkouB);
+    if (ind.ichimokuChikou) chartv2.removeSeries(ind.ichimokuChikou);
     if (ind.stochK) rsiChart.removeSeries(ind.stochK);
     if (ind.stochD) rsiChart.removeSeries(ind.stochD);
     if (ind.atrSeries) rsiChart.removeSeries(ind.atrSeries);
@@ -420,12 +420,12 @@ document.getElementById('indicatorSelector').addEventListener('change', e => {
     if (sel === 'sma') {
       vals = calculateSMA(closePrices, config.period);
       offset = config.offset;
-      series = chart.addLineSeries({ color: config.color, lineWidth: 2, title: config.name });
+      series = chartv2.addLineSeries({ color: config.color, lineWidth: 2, title: config.name });
       indData.series = series;
     } else if (sel === 'ema') {
       vals = calculateEMA(closePrices, config.period);
       offset = config.offset;
-      series = chart.addLineSeries({ color: config.color, lineWidth: 2, title: config.name });
+      series = chartv2.addLineSeries({ color: config.color, lineWidth: 2, title: config.name });
       indData.series = series;
     } else if (sel === 'rsi') {
       vals = calculateRSI(closePrices, config.period);
@@ -437,9 +437,9 @@ document.getElementById('indicatorSelector').addEventListener('change', e => {
       const macdData = calculateMACD(closePrices, config.fast, config.slow, config.signal);
       vals = macdData.macd;
       offset = config.slow - 1;
-      series = chart.addLineSeries({ color: config.color, lineWidth: 2, title: 'MACD' });
+      series = chartv2.addLineSeries({ color: config.color, lineWidth: 2, title: 'MACD' });
       indData.series = series;
-      indData.macdSignal = chart.addLineSeries({ color: config.signalColor, lineWidth: 2, title: 'Signal' });
+      indData.macdSignal = chartv2.addLineSeries({ color: config.signalColor, lineWidth: 2, title: 'Signal' });
       const signalPts = macdData.signal.map((v, i) => {
         if (i + offset >= chartData.length || v === null) return null;
         return { time: chartData[i + offset].time, value: v };
@@ -448,10 +448,10 @@ document.getElementById('indicatorSelector').addEventListener('change', e => {
     } else if (sel === 'bb') {
       const bbData = calculateBollingerBands(closePrices, config.period, config.stdDev);
       offset = config.period - 1;
-      series = chart.addLineSeries({ color: config.color, lineWidth: 2, title: 'BB Middle' });
+      series = chartv2.addLineSeries({ color: config.color, lineWidth: 2, title: 'BB Middle' });
       indData.series = series;
-      indData.bbUpper = chart.addLineSeries({ color: config.color, lineWidth: 1, title: 'BB Upper' });
-      indData.bbLower = chart.addLineSeries({ color: config.color, lineWidth: 1, title: 'BB Lower' });
+      indData.bbUpper = chartv2.addLineSeries({ color: config.color, lineWidth: 1, title: 'BB Upper' });
+      indData.bbLower = chartv2.addLineSeries({ color: config.color, lineWidth: 1, title: 'BB Lower' });
       const upperPts = bbData.upper.map((v, i) => {
         if (i + offset >= chartData.length || v === null) return null;
         return { time: chartData[i + offset].time, value: v };
@@ -466,11 +466,11 @@ document.getElementById('indicatorSelector').addEventListener('change', e => {
     } else if (sel === 'ichimoku') {
       const ichimokuData = calculateIchimoku(chartData, config.tenkan, config.kijun, config.senkouB);
       offset = config.kijun - 1;
-      indData.ichimokuTenkan = chart.addLineSeries({ color: config.color, lineWidth: 1, title: 'Tenkan-sen' });
-      indData.ichimokuKijun = chart.addLineSeries({ color: '#ef4444', lineWidth: 1, title: 'Kijun-sen' });
-      indData.ichimokuSenkouA = chart.addLineSeries({ color: '#10b981', lineWidth: 1, title: 'Senkou Span A' });
-      indData.ichimokuSenkouB = chart.addLineSeries({ color: '#f97316', lineWidth: 1, title: 'Senkou Span B' });
-      indData.ichimokuChikou = chart.addLineSeries({ color: '#a855f7', lineWidth: 1, title: 'Chikou Span' });
+      indData.ichimokuTenkan = chartv2.addLineSeries({ color: config.color, lineWidth: 1, title: 'Tenkan-sen' });
+      indData.ichimokuKijun = chartv2.addLineSeries({ color: '#ef4444', lineWidth: 1, title: 'Kijun-sen' });
+      indData.ichimokuSenkouA = chartv2.addLineSeries({ color: '#10b981', lineWidth: 1, title: 'Senkou Span A' });
+      indData.ichimokuSenkouB = chartv2.addLineSeries({ color: '#f97316', lineWidth: 1, title: 'Senkou Span B' });
+      indData.ichimokuChikou = chartv2.addLineSeries({ color: '#a855f7', lineWidth: 1, title: 'Chikou Span' });
 
       const tenkanPts = ichimokuData.tenkan.map((v, i) => {
         if (i + offset >= chartData.length || v === null) return null;
@@ -588,7 +588,7 @@ drawingToolSelector.addEventListener('change', e => {
   drawingMode = e.target.value;
   startPoint = null;
   if (tempSeries) {
-    chart.removeSeries(tempSeries);
+    chartv2.removeSeries(tempSeries);
     tempSeries = null;
   }
   if (drawingMode) {
@@ -612,10 +612,10 @@ function getFibLevels(startPrice, endPrice) {
   ];
 }
 
-chart.subscribeClick(param => {
+chartv2.subscribeClick(param => {
   if (!param.time || !param.point || !dataLoaded || !drawingMode) return;
 
-  const priceScale = chart.priceScale('right');
+  const priceScale = chartv2.priceScale('right');
   const price = priceScale.coordinateToPrice(param.point.y);
 
   if (!startPoint) {
@@ -629,12 +629,12 @@ chart.subscribeClick(param => {
   const lineWidth = parseInt(lineWidthPicker.value);
 
   if (tempSeries) {
-    chart.removeSeries(tempSeries);
+    chartv2.removeSeries(tempSeries);
     tempSeries = null;
   }
 
   const drawSeries = (data, title, style = LightweightCharts.LineStyle.Solid) => {
-    const series = chart.addLineSeries({
+    const series = chartv2.addLineSeries({
       color: color,
       lineStyle: style,
       lineWidth: lineWidth,
@@ -856,7 +856,7 @@ document.addEventListener('keydown', e => {
     drawingMode = null;
     startPoint = null;
     if (tempSeries) {
-      chart.removeSeries(tempSeries);
+      chartv2.removeSeries(tempSeries);
       tempSeries = null;
     }
     drawingToolSelector.value = '';
@@ -868,7 +868,7 @@ document.addEventListener('keydown', e => {
 document.getElementById('deleteLastDrawing').addEventListener('click', () => {
   if (drawings.length) {
     const lastDrawing = drawings.pop();
-    lastDrawing.series.forEach(series => chart.removeSeries(series));
+    lastDrawing.series.forEach(series => chartv2.removeSeries(series));
     saveDrawings();
   }
 });
@@ -893,7 +893,7 @@ function loadDrawings() {
     drawings.length = 0;
     drawingData.forEach(d => {
       const newSeries = d.series.map(s => {
-        const series = chart.addLineSeries(s.options);
+        const series = chartv2.addLineSeries(s.options);
         series.setData(s.data);
         return series;
       });
@@ -904,7 +904,7 @@ function loadDrawings() {
 loadDrawings();
 
 // 8) Sync crosshair between charts
-chart.subscribeCrosshairMove(param => {
+chartv2.subscribeCrosshairMove(param => {
   if (param.time) {
     rsiChart.timeScale().scrollToPosition(param.time, false);
     volumeChart.timeScale().scrollToPosition(param.time, false);
@@ -912,13 +912,13 @@ chart.subscribeCrosshairMove(param => {
 });
 rsiChart.subscribeCrosshairMove(param => {
   if (param.time) {
-    chart.timeScale().scrollToPosition(param.time, false);
+    chartv2.timeScale().scrollToPosition(param.time, false);
     volumeChart.timeScale().scrollToPosition(param.time, false);
   }
 });
 volumeChart.subscribeCrosshairMove(param => {
   if (param.time) {
-    chart.timeScale().scrollToPosition(param.time, false);
+    chartv2.timeScale().scrollToPosition(param.time, false);
     rsiChart.timeScale().scrollToPosition(param.time, false);
   }
 });
@@ -928,7 +928,7 @@ document.getElementById('themeToggle').addEventListener('click', applyTheme);
 
 // 10) Resize handling
 function resizeCharts() {
-  chart.resize(
+  chartv2.resize(
     document.getElementById('chart').clientWidth,
     Math.max(300, window.innerHeight * 0.6)
   );
@@ -950,7 +950,7 @@ tooltip.style = `position: absolute; background: ${dark ? '#1f2937' : '#ffffff'}
   padding: 8px; border: 1px solid #6b7280; border-radius: 4px; pointer-events: none; z-index: 1000; display: none;`;
 document.body.appendChild(tooltip);
 
-chart.subscribeCrosshairMove(param => {
+chartv2.subscribeCrosshairMove(param => {
   if (!param.time || !param.seriesPrices) return;
   const price = param.seriesPrices.get(candleSeries);
   if (!price) return;
@@ -984,16 +984,16 @@ chart.subscribeCrosshairMove(param => {
   tooltip.style.top = `${param.point.y + 10}px`;
 });
 
-chart.subscribeCrosshairMove(param => {
+chartv2.subscribeCrosshairMove(param => {
   if (!param.time) tooltip.style.display = 'none';
 });
 
 // Yeni: Zoom Butonları
 document.getElementById('zoomIn').addEventListener('click', () => {
-  const visibleRange = chart.timeScale().getVisibleLogicalRange();
+  const visibleRange = chartv2.timeScale().getVisibleLogicalRange();
   if (visibleRange) {
     const delta = (visibleRange.to - visibleRange.from) * 0.1;
-    chart.timeScale().setVisibleLogicalRange({
+    chartv2.timeScale().setVisibleLogicalRange({
       from: visibleRange.from + delta,
       to: visibleRange.to - delta
     });
@@ -1001,10 +1001,10 @@ document.getElementById('zoomIn').addEventListener('click', () => {
 });
 
 document.getElementById('zoomOut').addEventListener('click', () => {
-  const visibleRange = chart.timeScale().getVisibleLogicalRange();
+  const visibleRange = chartv2.timeScale().getVisibleLogicalRange();
   if (visibleRange) {
     const delta = (visibleRange.to - visibleRange.from) * 0.1;
-    chart.timeScale().setVisibleLogicalRange({
+    chartv2.timeScale().setVisibleLogicalRange({
       from: visibleRange.from - delta,
       to: visibleRange.to + delta
     });
@@ -1013,13 +1013,13 @@ document.getElementById('zoomOut').addEventListener('click', () => {
 
 // Yeni: Fiyat ölçeği otomatik ayarlama
 document.getElementById('autoScale').addEventListener('click', () => {
-  chart.priceScale('right').applyOptions({ autoScale: true });
-  chart.timeScale().fitContent();
+  chartv2.priceScale('right').applyOptions({ autoScale: true });
+  chartv2.timeScale().fitContent();
 });
 
 // Yeni: Grafik Snapshot
 document.getElementById('snapshot').addEventListener('click', () => {
-  chart.takeScreenshot().then(canvas => {
+  chartv2.takeScreenshot().then(canvas => {
     const link = document.createElement('a');
     link.download = 'chart-snapshot.png';
     link.href = canvas.toDataURL('image/png');

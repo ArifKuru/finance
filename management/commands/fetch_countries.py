@@ -20,8 +20,7 @@ from countries.models import Country, Currency, MacroeconomicIndicator
 
 def fetch_countries():
     countries = [
-        "TR", "US", "DE", "FR", "JP", "CN", "IN", "BR", "CA", "GB",
-        "RU", "MX", "KR", "ZA", "IT", "AU", "ES", "ID", "SA", "AR"
+      "kz"
     ]
 
     indicators = {

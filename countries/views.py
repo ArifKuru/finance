@@ -10,13 +10,31 @@ def map_dashboard(request):
     return render(request, 'countries/map_dashboard.html')
 
 # API Verisi Sağlayan Endpoint
+from django.db.models import Max, Subquery, OuterRef
+
 def get_indicator_data(request, indicator_name):
-    # En son tarihlerden verileri çek
-    latest_entries = (
+    # Get the latest date for each country
+    latest_dates = (
         MacroeconomicIndicator.objects
         .filter(indicator_name=indicator_name)
-        .order_by('country__iso_code', '-date')
-        .distinct('country__iso_code')
+        .values('country__iso_code')
+        .annotate(latest_date=Max('date'))
+    )
+
+    # Filter records matching the latest date for each country
+    latest_entries = (
+        MacroeconomicIndicator.objects
+        .filter(
+            indicator_name=indicator_name,
+            date__in=Subquery(
+                MacroeconomicIndicator.objects
+                .filter(
+                    indicator_name=indicator_name,
+                    country__iso_code=OuterRef('country__iso_code')
+                )
+                .values('date')[:1]
+            )
+        )
     )
 
     data = [
