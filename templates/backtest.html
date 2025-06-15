@@ -296,7 +296,7 @@
             <option value="==">==</option>
             <option value="!=">!=</option>
           </select>
-          <input class="val" type="text" placeholder="Sayı ya da gösterge">
+          <input class="val" type="text" placeholder="Sayı veya gösterge (örn: sma50)">
           <div class="rule-actions">
             <button class="btn-delete" title="Sil"><i class="fas fa-times"></i></button>
           </div>
@@ -358,6 +358,11 @@
           }
         }
       };
+
+      const valIndicators = Array.from(document.querySelectorAll('#buy-zone .val, #sell-zone .val'))
+        .map(v => v.value.trim())
+        .filter(v => /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(v));
+      payload.strategy.indicators = [...new Set([...payload.strategy.indicators, ...valIndicators])];
       lastPayload=payload;
 
       try {
