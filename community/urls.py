@@ -12,5 +12,14 @@ urlpatterns = [
     path('api/comments/<int:post_id>/add/', views.add_comment, name='add_comment'),
     path('api/comments/<int:post_id>/', views.list_comments, name='list_comments'),
     path('videocall/', views.video_call_view, name='video_call'),
+    path('rooms/create/', views.create_room, name='create_room'),
+    path('rooms/<uuid:room_id>/', views.room_detail, name='room_detail'),
+    path('rooms/', views.room_list, name='room_list'),
+    path('rooms/join/', views.join_room, name='join_room'),
+    path('rooms/<uuid:room_id>/leave/', views.leave_room, name='leave_room'),
+    path('rooms/<uuid:room_id>/close/', views.close_room, name='close_room'),
+    path('rooms/<uuid:room_id>/members/', views.room_members_api, name='room_members_api'),
+path('rooms/<uuid:room_id>/messages/send/', views.send_message, name='send_message'),
+path('rooms/<uuid:room_id>/messages/', views.get_messages, name='get_messages'),
 
 ]

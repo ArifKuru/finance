@@ -1,0 +1,687 @@
+{% extends 'partials/_mainBase.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --main-bg: #2c2638;
+        --card-bg: #382f45;
+        --accent: #9b6dff;
+        --accent-hover: #8157e0;
+        --text-primary: #f0f0f0;
+        --text-secondary: #c7c7c7;
+        --danger: #ff5c7c;
+        --success: #4cd964;
+        --muted: #8a8294;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background: var(--main-bg);
+        color: var(--text-primary);
+        min-height: 100vh;
+    }
+
+    .room-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Room Header */
+    .room-header {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .room-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+    }
+
+    .room-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .room-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: var(--accent);
+        min-width: 80px;
+    }
+
+    .info-value {
+        color: var(--text-secondary);
+    }
+
+    .join-code {
+        background: var(--main-bg);
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-family: monospace;
+        font-size: 1.1rem;
+        color: var(--accent);
+        border: 1px solid var(--border);
+    }
+
+    .tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .tag {
+        background: rgba(155, 109, 255, 0.2);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid rgba(155, 109, 255, 0.3);
+    }
+
+    /* Main Layout */
+    .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 20px;
+        height: calc(100vh - 200px);
+    }
+
+    .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Video Call Area */
+    .video-call-area {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        min-height: 400px;
+    }
+
+    .video-placeholder {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.3;
+    }
+
+    .video-placeholder-text {
+        font-size: 1.5rem;
+        color: var(--muted);
+        margin-bottom: 8px;
+    }
+
+    .video-placeholder-subtext {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    /* Members Section */
+    .members-section {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        height: 250px;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 16px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .members-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        max-height: 180px;
+        overflow-y: auto;
+    }
+
+    .member-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 8px;
+        padding: 12px;
+        background: var(--main-bg);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        transition: all 0.3s ease;
+        min-width: 80px;
+    }
+
+    .member-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+    }
+
+    .member-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--border);
+    }
+
+    .member-name {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .owner-crown {
+        font-size: 0.8rem;
+    }
+
+   /* Chat Section - Fixed Layout */
+.chat-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Ensure it takes full height of container */
+    min-height: 0; /* Allow flex shrinking */
+}
+
+.chat-box {
+    flex: 1;
+    min-height: 200px; /* Minimum height */
+    max-height: none; /* Remove max-height restriction */
+    overflow-y: auto;
+    padding: 16px;
+    background: var(--main-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    /* Ensure proper scrolling behavior */
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Main Layout - Fixed Heights */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 350px;
+    gap: 20px;
+    height: calc(100vh - 250px); /* Adjust based on header height */
+    min-height: 600px; /* Minimum height to prevent cramping */
+}
+
+.right-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%; /* Take full height */
+    min-height: 0; /* Allow flex shrinking */
+}
+
+/* Members Section - Fixed Height */
+.members-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    height: 280px; /* Fixed height */
+    flex-shrink: 0; /* Don't shrink */
+}
+
+/* Chat Message Styling - Prevent expansion */
+.chat-message {
+    margin-bottom: 12px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border-left: 3px solid var(--accent);
+    flex-shrink: 0; /* Don't shrink messages */
+    word-wrap: break-word; /* Handle long messages */
+    overflow-wrap: break-word;
+}
+
+/* Chat Input Container - Fixed at bottom */
+.chat-input-container {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-shrink: 0; /* Never shrink the input area */
+    margin-top: auto; /* Push to bottom */
+}
+
+    .message-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .message-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .message-user {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .message-time {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-left: auto;
+    }
+
+    .message-text {
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+
+    /* Chat Input */
+    .chat-input-container {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+
+    .chat-input {
+        flex: 1;
+        padding: 12px 16px;
+        background: var(--main-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .chat-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(155, 109, 255, 0.2);
+    }
+
+    .chat-input::placeholder {
+        color: var(--muted);
+    }
+
+    .send-btn {
+        padding: 12px 20px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .send-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 20px rgba(155, 109, 255, 0.3);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+    }
+
+    .btn-custom {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .btn-danger-custom {
+        background: var(--danger);
+        color: white;
+    }
+
+    .btn-danger-custom:hover {
+        background: #e54a6b;
+        transform: translateY(-1px);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-outline-danger-custom {
+        background: transparent;
+        border: 2px solid var(--danger);
+        color: var(--danger);
+    }
+
+    .btn-outline-danger-custom:hover {
+        background: rgba(255, 92, 124, 0.1);
+        transform: translateY(-1px);
+        color: var(--danger);
+        text-decoration: none;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .main-layout {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+
+        .right-panel {
+            grid-template-columns: 1fr 1fr;
+            display: grid;
+        }
+
+        .members-section {
+            height: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .room-container {
+            padding: 15px;
+        }
+
+        .room-header {
+            padding: 20px;
+        }
+
+        .room-title {
+            font-size: 1.5rem;
+        }
+
+        .room-info {
+            grid-template-columns: 1fr;
+        }
+
+        .right-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            justify-content: center;
+        }
+    }
+
+    /* Scrollbar Styling */
+    .chat-box::-webkit-scrollbar,
+    .members-grid::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-box::-webkit-scrollbar-track,
+    .members-grid::-webkit-scrollbar-track {
+        background: var(--main-bg);
+        border-radius: 3px;
+    }
+
+    .chat-box::-webkit-scrollbar-thumb,
+    .members-grid::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 3px;
+    }
+
+    .chat-box::-webkit-scrollbar-thumb:hover,
+    .members-grid::-webkit-scrollbar-thumb:hover {
+        background: var(--accent-hover);
+    }
+</style>
+
+<div class="room-container">
+    <!-- Room Header -->
+    <div class="room-header">
+        <h1 class="room-title">{{ room.name }}</h1>
+
+        <div class="room-info">
+            <div class="info-item">
+                <span class="info-label">📝 Description:</span>
+                <span class="info-value">{{ room.description }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">👤 Owner:</span>
+                <span class="info-value">{{ room.owner.username }}</span>
+            </div>
+
+            <div class="info-item">
+                <span class="info-label">👁️ Visibility:</span>
+                <span class="info-value">{{ room.get_visibility_display }}</span>
+            </div>
+
+            {% if is_owner and room.visibility == 'private' %}
+            <div class="info-item">
+                <span class="info-label">🔐 Join Code:</span>
+                <code class="join-code">{{ room.join_code }}</code>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if room.tags.all %}
+        <div class="info-item">
+            <span class="info-label">🏷️ Tags:</span>
+            <div class="tags-container">
+                {% for tag in room.tags.all %}
+                    <span class="tag">{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            {% if request.user in members %}
+                <form method="post" action="{% url 'community:leave_room' room.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-custom btn-danger-custom">
+                        <span>🚪</span>
+                        Leave Room
+                    </button>
+                </form>
+            {% endif %}
+
+            {% if is_owner %}
+                <form method="post" action="{% url 'community:close_room' room.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-custom btn-outline-danger-custom">
+                        <span>🚫</span>
+                        Close Room
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+        <!-- Left Panel -->
+        <div class="left-panel">
+            <!-- Video Call Area -->
+            <div class="video-call-area">
+                <div class="video-placeholder">📹</div>
+                <div class="video-placeholder-text">Video Call Area</div>
+                <div class="video-placeholder-subtext">Video call functionality will be integrated here</div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <!-- Members Section -->
+            <div class="members-section">
+                <div class="section-title">
+                    <span>👥</span>
+                    Members
+                </div>
+                <div id="memberContainer" class="members-grid">
+                    <!-- Members will be loaded here via JavaScript -->
+                </div>
+            </div>
+
+            <!-- Chat Section -->
+            <div class="chat-section">
+                <div class="section-title">
+                    <span>💬</span>
+                    Chat
+                </div>
+
+                <div id="chatBox" class="chat-box">
+                    <!-- Messages will be loaded here via JavaScript -->
+                </div>
+
+                <form id="chatForm" class="chat-input-container">
+                    <input type="text" id="chatInput" class="chat-input" placeholder="Type a message...">
+                    <button class="send-btn" type="submit">
+                        <span>📤</span>
+                        Send
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const roomId = "{{ room.id }}";
+
+function fetchMessages() {
+    fetch(`/community/rooms/${roomId}/messages/`)
+        .then(res => res.json())
+        .then(data => {
+            const chatBox = document.getElementById("chatBox");
+            chatBox.innerHTML = "";
+            data.messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'chat-message';
+                messageDiv.innerHTML = `
+                    <div class="message-header">
+                        <img src="${msg.profile_image}" class="message-avatar" alt="${msg.user}">
+                        <span class="message-user">${msg.user}</span>
+                        <span class="message-time">${msg.created_at}</span>
+                    </div>
+                    <div class="message-text">${msg.text}</div>
+                `;
+                chatBox.appendChild(messageDiv);
+            });
+            chatBox.scrollTop = chatBox.scrollHeight;
+        })
+        .catch(error => console.error('Error fetching messages:', error));
+}
+
+setInterval(fetchMessages, 5000);
+fetchMessages();
+
+document.getElementById("chatForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const input = document.getElementById("chatInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    fetch(`/community/rooms/${roomId}/messages/send/`, {
+        method: "POST",
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({ text })
+    }).then(res => res.json()).then(data => {
+        if (data.success) {
+            input.value = "";
+            fetchMessages(); // immediately update
+        }
+    }).catch(error => console.error('Error sending message:', error));
+});
+
+function loadMembers() {
+    fetch("{% url 'community:room_members_api' room.id %}")
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById("memberContainer");
+            container.innerHTML = "";
+            data.members.forEach(m => {
+                const memberDiv = document.createElement('div');
+                memberDiv.className = 'member-card';
+                memberDiv.innerHTML = `
+                    <img src="${m.image_url}" class="member-avatar" alt="${m.username}">
+                    <div class="member-name">
+                        ${m.username}
+                        ${m.is_owner ? '<span class="owner-crown">👑</span>' : ''}
+                    </div>
+                `;
+                container.appendChild(memberDiv);
+            });
+        })
+        .catch(error => console.error('Error loading members:', error));
+}
+
+setInterval(loadMembers, 2000); // Update every 2 seconds
+loadMembers();
+</script>
+
+{% endblock %}

@@ -9,6 +9,7 @@ from rest_framework.generics import ListAPIView
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from .serializers import SpecialNewsSerializer
+from rest_framework import filters
 
 API_URL = "http://financialmodelingprep.com/stable/fmp-articles?apikey=cw7MEZ8NYCL8fZeBrcmkmRsS9CmYhmcR"
 
@@ -112,10 +113,14 @@ def special_news_list(request):
 class NewsPagination(PageNumberPagination):
     page_size = 20
 
+
 class SpecialNewsAPI(ListAPIView):
     queryset = SpecialNews.objects.filter(image__isnull=False).order_by('-date')
     serializer_class = SpecialNewsSerializer
     pagination_class = NewsPagination
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['tickers']  # 🔍 Tickers alanında arama yapılacak
+
 
 
 @email_verification_required

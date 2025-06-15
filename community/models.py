@@ -48,3 +48,46 @@ class Comment(models.Model):
         return f"{self.user.username}: {self.text[:30]}"
 
 
+from django.db import models
+from django.contrib.auth.models import User
+from taggit.managers import TaggableManager
+import uuid
+
+class Room(models.Model):
+    ROOM_VISIBILITY = (
+        ('public', 'Public'),
+        ('private', 'Private'),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=255)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='owned_rooms')
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    visibility = models.CharField(max_length=10, choices=ROOM_VISIBILITY, default='public')
+    join_code = models.CharField(max_length=8, blank=True, null=True)  # sadece private ise
+    tags = models.ManyToManyField(Tag, blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class RoomMembership(models.Model):
+    room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='memberships')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='joined_rooms')
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('room', 'user')
+
+
+# models.py
+
+class Message(models.Model):
+    room = models.ForeignKey(Room, on_delete=models.CASCADE, related_name='messages')
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username}: {self.text[:30]}"

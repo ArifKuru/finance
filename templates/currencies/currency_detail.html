@@ -112,7 +112,7 @@
 
     <!-- Bayraklar ve Kodlar -->
     <div class="d-flex justify-content-center align-items-center gap-4 flex-wrap mb-4">
-      <div class="text-center">
+      <div class="text-center" onclick="window.location.href='{% url 'countries:country-redirect' currency.fromCountryCode %}'">
         <img src="https://flagcdn.com/w80/{{ currency.fromCountryCode|lower }}.png"
              alt="{{ currency.fromCurrency }}"
              class="rounded-circle border shadow-sm"
@@ -123,7 +123,7 @@
 
       <div class="text-center fs-3 text-white">⇄</div>
 
-      <div class="text-center">
+      <div class="text-center"  onclick="window.location.href='{% url 'countries:country-redirect' currency.toCountryCode %}'">
         <img src="https://flagcdn.com/w80/{{ currency.toCountryCode|lower }}.png"
              alt="{{ currency.toCurrency }}"
              class="rounded-circle border shadow-sm"
@@ -729,13 +729,12 @@ async function testDebate() {
 
     const instructionId1 = selected[0];
     const opponentId1 = selected[1];
-
     const instructionId2 = selected[1];
     const opponentId2 = selected[0];
 
     const signalsStr = encodeURIComponent(JSON.stringify(signals));
 
-    // İlk konuşmacının cevabı
+    // 1. konuşmacı
     const params1 = new URLSearchParams({
         instruction_id: instructionId1,
         opponent_id: opponentId1,
@@ -749,12 +748,13 @@ async function testDebate() {
     });
     const firstJson = await firstRes.json();
     const firstText = firstJson.response;
+    const firstAudio = `/media/audios/${firstJson.audio_name}`;
 
-    // İkinci konuşmacının cevabı
+    // 2. konuşmacı
     const params2 = new URLSearchParams({
         instruction_id: instructionId2,
         opponent_id: opponentId2,
-        data: signals,
+        data: signalsStr,
         prompt: firstText
     });
 
@@ -764,8 +764,9 @@ async function testDebate() {
     });
     const secondJson = await secondRes.json();
     const secondText = secondJson.response;
+    const secondAudio = `/media/audios/${secondJson.audio_name}`;
 
-    // Resim yolları
+    // Speaker görsel eşlemesi
     const imageMap = {
         1: "warren_buffet.png",
         2: "jim_simons.png",
@@ -776,12 +777,14 @@ async function testDebate() {
         7: "shleifer.png"
     };
 
-    // İçeriği oluştur
+    // HTML oluştur
     const html = `
       <div class="row align-items-start mb-4">
         <div class="col-md-2 text-center">
           <img src="/static/images/${imageMap[instructionId1]}" class="img-fluid rounded-circle" style="width: 80px;">
           <p class="mt-2 mb-0 fw-bold">1st Speaker</p>
+          <audio id="audio1" src="${firstAudio}" autoplay onended="document.getElementById('audio2').play()"></audio>
+          <button class="btn btn-sm btn-danger mt-2" onclick="document.getElementById('audio1').pause()">Durdur</button>
         </div>
         <div class="col-md-10">
           <p>${firstText}</p>
@@ -792,6 +795,8 @@ async function testDebate() {
         <div class="col-md-2 text-center">
           <img src="/static/images/${imageMap[instructionId2]}" class="img-fluid rounded-circle" style="width: 80px;">
           <p class="mt-2 mb-0 fw-bold">2nd Speaker</p>
+          <audio id="audio2" src="${secondAudio}"></audio>
+          <button class="btn btn-sm btn-danger mt-2" onclick="document.getElementById('audio2').pause()">Durdur</button>
         </div>
         <div class="col-md-10">
           <p>${secondText}</p>

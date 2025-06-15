@@ -2,17 +2,9 @@
 {% block content %}
 {% load static %}
 <style>
-    body {
-        background-color: #2c2638; /* Arka plan rengi */
-        color: white !important;
-    }
-    /* Geniş ve ortalanmış kapsayıcı */
-    .container-custom {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-    }
-    /* Card stili */
+    /* Mevcut stillerini koruyorum */
+    body { background-color: #2c2638; color: white !important; }
+    .container-custom { max-width: 1200px; margin: 0 auto; padding: 20px; }
     .currency-card {
         background-color: #3b3549;
         border: none;
@@ -22,55 +14,87 @@
         text-align: center;
         transition: transform 0.3s;
     }
-    .currency-card:hover {
-        transform: scale(1.05);
-    }
-    .currency-card .card-body {
-        padding: 20px;
-    }
+    .currency-card:hover { transform: scale(1.05); }
     .currency-pair {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-        font-size: 18px;
-        font-weight: bold;
-        text-decoration: none;
-        color: inherit;
+        display: flex; align-items: center; justify-content: center;
+        gap: 10px; font-size: 18px; font-weight: bold;
+        text-decoration: none; color: inherit;
     }
     .currency-pair img {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        position: relative;
+        width: 40px; height: 40px; border-radius: 50%;
         border: 2px solid #fff;
     }
-    .currency-pair img:first-child {
-        z-index: 2;
-    }
-    .currency-pair img:last-child {
-        margin-left: -15px;
-        z-index: 1;
+    .currency-pair img:last-child { margin-left: -15px; }
+    #searchInput {
+        width: 100%;
+        padding: 10px;
+        margin: 20px 0;
+        border-radius: 8px;
+        border: none;
+        background-color: #3b3549;
+        color: white;
     }
 </style>
-<body>
-    <div class="container-fluid">
-        <div class="container-custom">
-            <h1 class="mt-5 text-center">Currencies</h1>
-            <div class="row">
-                {% for currency in currencies %}
-                    <div class="col-md-3 col-sm-6">
-                        <div class="card currency-card">
-                            <a href="{% url 'currencies:currency_detail' currency.id %}" class="currency-pair p-3">
-                                <img src="https://flagcdn.com/w320/{{ currency.fromCountryCode|lower }}.png" alt="{{ currency.fromCurrency }}" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
-                                <img src="https://flagcdn.com/w320/{{ currency.toCountryCode|lower }}.png" alt="{{ currency.toCurrency }}" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
-                                <span style="color:white">{{ currency.fromCurrency }} / {{ currency.toCurrency }}</span>
-                            </a>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
+
+<div class="container-fluid">
+    <div class="container-custom">
+        <h1 class="mt-5 text-center">Currencies</h1>
+
+        <input type="text" id="searchInput" placeholder="Search currencies...">
+
+        <div class="row" id="currencyList">
+            <!-- Cards will be loaded here -->
         </div>
     </div>
-</body>
+</div>
+
+<script>
+    async function fetchCurrencies() {
+        const res = await fetch("/currencies/api/currencies/");
+        const data = await res.json();
+        return data.currencies;
+    }
+
+    function createCard(currency) {
+        return `
+            <div class="col-md-3 col-sm-6 currency-item" data-symbol="${currency.symbol.toLowerCase()}">
+                <div class="card currency-card">
+                    <a href="/currencies/detail/${currency.id}/" class="currency-pair p-3">
+                        <img src="https://flagcdn.com/w320/${currency.fromCountryCode.toLowerCase()}.png"
+                             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';"
+                             alt="${currency.fromCurrency}">
+                        <img src="https://flagcdn.com/w320/${currency.toCountryCode.toLowerCase()}.png"
+                             onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';"
+                             alt="${currency.toCurrency}">
+                        <span style="color:white">${currency.fromCurrency} / ${currency.toCurrency}</span>
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderCurrencies(currencies) {
+        const list = document.getElementById("currencyList");
+        list.innerHTML = currencies.map(createCard).join('');
+    }
+
+    function setupSearch(currencies) {
+        const input = document.getElementById("searchInput");
+        input.addEventListener("input", function () {
+            const keyword = input.value.toLowerCase();
+            const filtered = currencies.filter(c =>
+                c.symbol.toLowerCase().includes(keyword) ||
+                c.fromCurrency.toLowerCase().includes(keyword) ||
+                c.toCurrency.toLowerCase().includes(keyword)
+            );
+            renderCurrencies(filtered);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        const currencies = await fetchCurrencies();
+        renderCurrencies(currencies);
+        setupSearch(currencies);
+    });
+</script>
 {% endblock %}

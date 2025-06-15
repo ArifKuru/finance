@@ -1,0 +1,548 @@
+{% extends 'partials/_mainBase.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --main-bg: #2c2638;
+        --card-bg: #382f45;
+        --accent: #9b6dff;
+        --accent-hover: #8157e0;
+        --text-primary: #f0f0f0;
+        --text-secondary: #c7c7c7;
+        --danger: #ff5c7c;
+        --success: #4cd964;
+        --muted: #8a8294;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background: var(--main-bg);
+        color: var(--text-primary);
+        min-height: 100vh;
+    }
+
+    .create-room-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    /* Header Section */
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+    }
+
+    .page-subtitle {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    /* Form Container */
+    .form-container {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+    }
+
+    /* Form Groups */
+    .form-group {
+        margin-bottom: 32px;
+        position: relative;
+    }
+
+    .form-group:last-of-type {
+        margin-bottom: 40px;
+    }
+
+    /* Labels */
+    .form-label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-size: 1rem;
+        position: relative;
+    }
+
+    .form-label::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 30px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+    }
+
+    /* Input Fields */
+    .form-input {
+        width: 100%;
+        padding: 16px 20px;
+        background: var(--main-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+        resize: vertical;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(155, 109, 255, 0.1);
+        background: var(--main-bg);
+    }
+
+    .form-input::placeholder {
+        color: var(--muted);
+    }
+
+    /* Textarea specific */
+    textarea.form-input {
+        min-height: 120px;
+        line-height: 1.5;
+    }
+
+    /* Select Field */
+    select.form-input {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23c7c7c7' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 16px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+        padding-right: 50px;
+    }
+
+    select.form-input option {
+        background: var(--card-bg);
+        color: var(--text-primary);
+        padding: 8px;
+    }
+
+    /* Hide the default multi-select */
+    select[multiple].form-input {
+        display: none;
+    }
+
+    /* Custom Tag Selector */
+    .tag-selector {
+        position: relative;
+    }
+
+    .tag-selector-display {
+        min-height: 50px;
+        padding: 12px 16px;
+        background: var(--main-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .tag-selector-display:hover {
+        border-color: var(--accent);
+    }
+
+    .tag-selector-display.focused {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(155, 109, 255, 0.1);
+    }
+
+    .selected-tag {
+        background: var(--accent);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        animation: slideIn 0.3s ease;
+    }
+
+    .selected-tag .remove-tag {
+        cursor: pointer;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        transition: background 0.2s ease;
+    }
+
+    .selected-tag .remove-tag:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .tag-placeholder {
+        color: var(--muted);
+        font-size: 1rem;
+    }
+
+    .tag-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--card-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        margin-top: 4px;
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1000;
+        display: none;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .tag-dropdown.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    .tag-option {
+        padding: 12px 16px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .tag-option:last-child {
+        border-bottom: none;
+    }
+
+    .tag-option:hover {
+        background: rgba(155, 109, 255, 0.1);
+    }
+
+    .tag-option.selected {
+        background: var(--accent);
+        color: white;
+    }
+
+    .tag-search {
+        padding: 12px 16px;
+        background: var(--main-bg);
+        border: none;
+        border-bottom: 2px solid var(--border);
+        color: var(--text-primary);
+        width: 100%;
+        font-size: 0.9rem;
+    }
+
+    .tag-search:focus {
+        outline: none;
+        border-bottom-color: var(--accent);
+    }
+
+    .tag-search::placeholder {
+        color: var(--muted);
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Submit Button */
+    .submit-btn {
+        width: 100%;
+        padding: 16px 32px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 20px rgba(155, 109, 255, 0.3);
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(155, 109, 255, 0.4);
+    }
+
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Form Helper Text */
+    .form-help {
+        font-size: 0.9rem;
+        color: var(--muted);
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* Form Errors */
+    .form-error {
+        color: var(--danger);
+        font-size: 0.9rem;
+        margin-top: 6px;
+        display: block;
+    }
+
+    /* Progress Indicator */
+    .form-progress {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        padding: 0 20px;
+    }
+
+    .progress-step {
+        flex: 1;
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        margin: 0 4px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .progress-step.active {
+        background: var(--accent);
+    }
+
+    .progress-step.active::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .create-room-container {
+            padding: 20px 15px;
+        }
+
+        .form-container {
+            padding: 30px 20px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+        }
+
+        .submit-btn {
+            padding: 14px 24px;
+            font-size: 1rem;
+        }
+    }
+
+    /* Animation for form appearance */
+    .form-container {
+        animation: slideInUp 0.6s ease-out;
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Focus management for better UX */
+    .form-group {
+        position: relative;
+    }
+
+    .form-input:focus + .form-label,
+    .form-input:not(:placeholder-shown) + .form-label {
+        color: var(--accent);
+    }
+
+    /* Custom styling for Django form fields */
+    .form-container input,
+    .form-container textarea,
+    .form-container select {
+        width: 100%;
+        padding: 16px 20px;
+        background: var(--main-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-container input:focus,
+    .form-container textarea:focus,
+    .form-container select:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(155, 109, 255, 0.1);
+        background: var(--main-bg);
+    }
+
+    .form-container label {
+        display: block;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        font-size: 1rem;
+        position: relative;
+    }
+
+    .form-container label::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 30px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+    }
+</style>
+
+<div class="create-room-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title">Create New Room</h1>
+        <p class="page-subtitle">Set up your discussion space and invite others to join the conversation</p>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="form-progress">
+        <div class="progress-step active"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step active"></div>
+        <div class="progress-step"></div>
+    </div>
+
+    <!-- Form Container -->
+    <div class="form-container">
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                {{ form.name.label_tag }}
+                {{ form.name }}
+                <small class="form-help">Choose a memorable name for your room</small>
+                {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.description.label_tag }}
+                {{ form.description }}
+                <small class="form-help">Describe what your room is about to help others understand its purpose</small>
+                {% if form.description.errors %}
+                    {% for error in form.description.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.visibility.label_tag }}
+                {{ form.visibility }}
+                <small class="form-help">Choose who can see and join your room</small>
+                {% if form.visibility.errors %}
+                    {% for error in form.visibility.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.tags.label_tag }}
+                {{ form.tags }}
+                <small class="form-help">Add relevant tags to help others discover your room (hold Ctrl/Cmd to select multiple)</small>
+                {% if form.tags.errors %}
+                    {% for error in form.tags.errors %}
+                        <small class="form-error">{{ error }}</small>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <span>🚀</span>
+                Create Room
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,11 +1,13 @@
+from django.contrib.auth.models import User
+from django.core.checks import messages
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
 from authapp.decorators import email_verification_required
-from .models import Post, PostImage, Tag, Comment
+from .models import Post, PostImage, Tag, Comment, RoomMembership, Room, Message
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 import re
 import threading
 
@@ -221,3 +223,150 @@ def list_comments(request, post_id):
 
 def video_call_view(request):
     return render(request, 'video_call/index.html')
+
+# views.py'da bir örnek login/kod ile giriş sistemi
+def join_room(request):
+    if request.method == 'POST':
+        code = request.POST.get('join_code')
+        try:
+            room = Room.objects.get(join_code=code, visibility='private')
+            RoomMembership.objects.get_or_create(room=room, user=request.user)
+            return redirect('community:room_detail', room.id)
+        except Room.DoesNotExist:
+            messages.error(request, "Room not found or code is invalid.")
+            return redirect('community:room_list')
+
+
+from .forms import RoomForm
+
+def create_room(request):
+    if request.method == 'POST':
+        form = RoomForm(request.POST)
+        if form.is_valid():
+            room = form.save(commit=False)
+            room.owner = request.user
+            if room.visibility == 'private' and not room.join_code:
+                import uuid
+                room.join_code = str(uuid.uuid4())[:8]
+            room.save()
+            form.save_m2m()
+
+            RoomMembership.objects.get_or_create(room=room, user=request.user)
+
+            return redirect('community:room_detail', room.id)  # örnek: detay sayfasına git
+    else:
+        form = RoomForm()
+    return render(request, 'community/create_room.html', {'form': form})
+
+
+
+
+# views.py
+
+def room_detail(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+    is_owner = request.user == room.owner
+
+    # 👇 Public room ve kullanıcı login + üye değilse → otomatik ekle
+    if request.user.is_authenticated:
+        if room.visibility == 'public':
+            RoomMembership.objects.get_or_create(room=room, user=request.user)
+
+    members = list(User.objects.filter(joined_rooms__room=room))
+    if room.owner not in members:
+        members.insert(0, room.owner)
+
+    context = {
+        'room': room,
+        'is_owner': is_owner,
+        'members': members,
+    }
+    return render(request, 'community/room_detail.html', context)
+
+
+
+def room_list(request):
+    rooms = Room.objects.filter(visibility='public').order_by('-id')  # sadece public odalar
+    return render(request, 'community/room_list.html', {'rooms': rooms})
+
+
+@login_required
+def leave_room(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+    RoomMembership.objects.filter(room=room, user=request.user).delete()
+    return redirect('community:room_list')
+
+
+@login_required
+def close_room(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+
+    if request.user != room.owner:
+        messages.error(request, "Only the room owner can close the room.")
+        return redirect('community:room_detail', room.id)
+
+    # 🔥 Tüm üyeleri sil
+    RoomMembership.objects.filter(room=room).delete()
+
+    # 🔒 Opsiyonel: Room'u kilitle (örneğin visibility="closed")
+    room.visibility = 'closed'
+    room.save()
+
+    return redirect('community:room_list')
+
+
+from django.http import JsonResponse
+
+def room_members_api(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+    members = User.objects.filter(joined_rooms__room=room)
+
+    data = [{
+        'username': u.username,
+        'image_url': u.profile.image.url,
+        'is_owner': u == room.owner
+    } for u in members]
+
+    return JsonResponse({'members': data})
+
+
+# views.py
+
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+import json
+
+
+@csrf_exempt
+def send_message(request, room_id):
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return JsonResponse({'success': False, 'error': 'Login required'}, status=403)
+
+        room = get_object_or_404(Room, id=room_id)
+        data = json.loads(request.body)
+        text = data.get('text', '').strip()
+
+        if text:
+            Message.objects.create(room=room, user=request.user, text=text)
+            return JsonResponse({'success': True})
+        else:
+            return JsonResponse({'success': False, 'error': 'Empty message'})
+
+
+from django.core.serializers import serialize
+from django.utils.timesince import timesince
+
+
+def get_messages(request, room_id):
+    room = get_object_or_404(Room, id=room_id)
+    messages = Message.objects.filter(room=room).order_by('created_at')
+
+    data = [{
+        'user': m.user.username,
+        'text': m.text,
+        'created_at': timesince(m.created_at) + " ago",
+        'profile_image': m.user.profile.image.url,
+    } for m in messages]
+
+    return JsonResponse({'success': True, 'messages': data})

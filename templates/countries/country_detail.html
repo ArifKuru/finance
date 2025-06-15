@@ -1,0 +1,1022 @@
+{% extends 'partials/_mainBase.html' %}
+{% block content %}{% load static %}
+
+<style>
+    body {
+        background-color: #2c2638;
+        color: white !important;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        padding: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 100'%3E%3Cpolygon fill='%23ffffff' fill-opacity='0.1' points='0,100 1000,0 1000,100'/%3E%3C/svg%3E");
+        opacity: 0.3;
+    }
+
+    .country-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(45deg, #fff, var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .country-subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        margin-bottom: 2rem;
+    }
+
+    .section-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .section-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .section-title i {
+        background: linear-gradient(45deg, var(--accent), var(--accent-alt));
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 1rem;
+    }
+
+    .country-selector {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        color: white;
+        font-size: 1rem;
+        width: 100%;
+        max-width: 300px;
+        backdrop-filter: blur(5px);
+    }
+
+    .country-selector option {
+        background-color: #2c2638;
+        color: white;
+    }
+
+    .indicator-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .indicator-btn {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        color: white;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .indicator-btn:hover {
+        background: linear-gradient(135deg, var(--accent), var(--primary-light));
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .result-display {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid var(--accent);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-top: 1rem;
+        text-align: center;
+    }
+
+    .result-display h3 {
+        color: var(--accent);
+        margin-bottom: 1rem;
+    }
+
+    /* Currency Cards - Horizontal Layout */
+    .currency-grid {
+        display: flex;
+        gap: 1rem;
+        overflow-x: auto;
+        padding: 1rem 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent) transparent;
+    }
+
+    .currency-grid::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .currency-grid::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+    }
+
+    .currency-grid::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 3px;
+    }
+
+    .currency-card {
+        min-width: 200px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-decoration: none;
+        color: white;
+    }
+
+    .currency-card:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        color: white;
+    }
+
+    .currency-flags {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .flag-img {
+        width: 30px;
+        height: 20px;
+        border-radius: 3px;
+        object-fit: cover;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .currency-symbol {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    .currency-pair {
+        font-size: 0.9rem;
+        opacity: 0.8;
+        margin-top: 0.5rem;
+    }
+
+    /* Community Cards */
+    .community-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .community-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border-left: 4px solid var(--accent-green);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        text-decoration: none;
+        color: white;
+    }
+
+    .community-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        color: white;
+    }
+
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    .post-content {
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .post-tags {
+        font-size: 0.8rem;
+        opacity: 0.7;
+    }
+
+    /* News Cards */
+    .news-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .news-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1.5rem;
+        border-left: 4px solid var(--accent);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        color: white;
+    }
+
+    .news-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        color: white;
+    }
+
+    .news-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .news-meta {
+        font-size: 0.9rem;
+        opacity: 0.7;
+        margin-bottom: 0.5rem;
+    }
+
+    .news-image {
+        width: 100%;
+        max-height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        margin-top: 0.5rem;
+    }
+
+    /* Calendar Styles */
+    .calendar-container {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding: 0 1rem;
+    }
+
+    .calendar-nav {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .calendar-nav:hover {
+        background: var(--accent);
+    }
+
+    .calendar-month {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: var(--accent);
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 1px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .calendar-day-header {
+        background: rgba(0, 212, 255, 0.2);
+        padding: 0.5rem;
+        text-align: center;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--accent);
+    }
+
+    .calendar-day {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 0.5rem;
+        min-height: 60px;
+        position: relative;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .calendar-day:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .calendar-day.other-month {
+        opacity: 0.3;
+    }
+
+    .calendar-day.has-event {
+        background: rgba(0, 212, 255, 0.1);
+        border: 1px solid var(--accent);
+    }
+
+    .calendar-day-number {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .calendar-event {
+        background: var(--accent);
+        color: white;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-size: 0.7rem;
+        margin-bottom: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .view-all-btn {
+        background: linear-gradient(135deg, var(--accent), var(--primary-light));
+        border: none;
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-top: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .view-all-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        color: white;
+    }
+
+    .loading {
+        text-align: center;
+        padding: 2rem;
+        opacity: 0.7;
+    }
+
+    .spinner {
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top: 3px solid var(--accent);
+        width: 30px;
+        height: 30px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+        .country-title {
+            font-size: 2rem;
+        }
+
+        .section-card {
+            padding: 1.5rem;
+        }
+
+        .indicator-buttons {
+            grid-template-columns: 1fr;
+        }
+
+        .currency-card {
+            min-width: 180px;
+        }
+
+        .news-grid, .community-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .calendar-day {
+            min-height: 50px;
+            font-size: 0.9rem;
+        }
+    }
+
+    /* Modal Styles */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 500px;
+    width: 90%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-size: 1.5rem;
+    color: var(--accent);
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.modal-close:hover {
+    color: var(--accent-alt);
+}
+
+.modal-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    background: linear-gradient(45deg, #fff, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.modal-body {
+    font-size: 1rem;
+    color: white;
+    line-height: 1.6;
+}
+
+.modal-body p {
+    margin: 0.5rem 0;
+}
+
+.modal-body .event-detail {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-body .event-detail:last-child {
+    border-bottom: none;
+}
+
+.modal-body .event-detail span:first-child {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        padding: 1.5rem;
+        width: 95%;
+    }
+
+    .modal-title {
+        font-size: 1.3rem;
+    }
+
+    .modal-body {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<div class="page-header">
+    <div class="container">
+        <h1 class="country-title">{{ selected_code }}</h1>
+        <p class="country-subtitle">Comprehensive Country Financial Overview</p>
+
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <label for="country-select" class="form-label">Switch Country:</label>
+                <select id="country-select" class="country-selector">
+                    <option value="">--Choose Country--</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Event Details Modal -->
+<div id="eventModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <span class="modal-close">×</span>
+        <h3 id="modalEventTitle" class="modal-title"></h3>
+        <div id="modalEventDetails" class="modal-body">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading event details...
+            </div>
+        </div>
+    </div>
+</div>
+<div class="container py-4">
+    <!-- Economic Indicators Section -->
+    <div class="section-card">
+        <h2 class="section-title">
+            <i class="fas fa-chart-line"></i>
+            Economic Indicators
+        </h2>
+        <div id="indicator-list" class="indicator-buttons"></div>
+        <div id="result"></div>
+    </div>
+
+    <!-- Currency Information Section -->
+    <div class="section-card">
+        <h2 class="section-title">
+            <i class="fas fa-coins"></i>
+            Currency Information
+        </h2>
+        <div id="currency-usage" class="currency-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading currency data...
+            </div>
+        </div>
+        <a href="/currencies/all/" class="view-all-btn">
+            <i class="fas fa-arrow-right me-2"></i>View All Currencies
+        </a>
+    </div>
+
+<!-- Economic Events Calendar -->
+<div class="section-card">
+    <h2 class="section-title">
+        <i class="fas fa-calendar-alt"></i>
+        Economic Calendar
+    </h2>
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <button class="calendar-nav" id="prevMonth">‹</button>
+            <div class="calendar-month" id="currentMonth"></div>
+            <button class="calendar-nav" id="nextMonth">›</button>
+        </div>
+        <div class="calendar-grid" id="calendar"></div>
+    </div>
+</div>
+
+    <!-- Related News Section -->
+    <div class="section-card">
+        <h2 class="section-title">
+            <i class="fas fa-newspaper"></i>
+            Related News
+        </h2>
+        <div id="news-list" class="news-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading news...
+            </div>
+        </div>
+        <a href="/news/" class="view-all-btn">
+            <i class="fas fa-arrow-right me-2"></i>View All News
+        </a>
+    </div>
+
+    <!-- Community Posts Section -->
+    <div class="section-card">
+        <h2 class="section-title">
+            <i class="fas fa-users"></i>
+            Community Discussions
+        </h2>
+        <div id="post-list" class="community-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+                Loading community posts...
+            </div>
+        </div>
+        <a href="/community/" class="view-all-btn">
+            <i class="fas fa-arrow-right me-2"></i>View All Discussions
+        </a>
+    </div>
+</div>
+
+<script>
+    const indicators = {
+        "NY.GDP.MKTP.CD": "GDP",
+        "NY.GDP.PCAP.CD": "GDP_per_capita",
+        "FP.CPI.TOTL.ZG": "Inflation",
+        "NE.EXP.GNFS.ZS": "Export_%GDP",
+        "NE.IMP.GNFS.ZS": "Import_%GDP",
+        "GC.TAX.TOTL.GD.ZS": "Tax_Revenue_%GDP",
+        "GC.XPN.TOTL.GD.ZS": "Govt_Expenditure_%GDP",
+        "GC.DOD.TOTL.GD.ZS": "Debt_%GDP",
+        "SL.UEM.TOTL.ZS": "Unemployment",
+        "SL.TLF.CACT.ZS": "Labor_Participation",
+        "SE.XPD.TOTL.GD.ZS": "Education_%GDP",
+        "SH.XPD.CHEX.GD.ZS": "Health_%GDP",
+        "MS.MIL.XPND.GD.ZS": "Military_%GDP",
+        "FS.AST.PRVT.GD.ZS": "Financial_Assets_%GDP"
+    };
+
+    const selectedCode = "{{ selected_code }}";
+    const selectedCurrencyCode = "{{ currency_code }}";
+
+    // Calendar functionality
+    let currentDate = new Date();
+    let economicEvents = [];
+
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'];
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    async function fetchData(indicatorKey, countryCode) {
+        try {
+            const response = await fetch(`/countries/api/indicators/${indicators[indicatorKey]}/?country=${countryCode}`);
+            const data = await response.json();
+            const item = data.data[0];
+
+            document.getElementById('result').innerHTML = `
+                <div class="result-display">
+                    <h3>${data.indicator}</h3>
+                    <p><strong>${item.country}</strong>: ${item.value}</p>
+                </div>
+            `;
+        } catch (error) {
+            document.getElementById('result').innerHTML = `
+                <div class="result-display">
+                    <p style="color: var(--accent-alt);">Error loading data</p>
+                </div>
+            `;
+        }
+    }
+
+    function populateIndicators(code) {
+        const container = document.getElementById("indicator-list");
+        container.innerHTML = '';
+        for (const [key, value] of Object.entries(indicators)) {
+            const btn = document.createElement("button");
+            btn.className = "indicator-btn";
+            btn.innerText = value.replace(/_/g, ' ').replace('%', '% of ');
+            btn.onclick = () => fetchData(key, code);
+            container.appendChild(btn);
+        }
+    }
+
+    async function populateCountries() {
+        try {
+            const select = document.getElementById("country-select");
+            const response = await fetch("/countries/api/countries/");
+            const countries = await response.json();
+
+            countries.forEach(country => {
+                const opt = document.createElement("option");
+                opt.value = country.iso_code_3;
+                opt.text = country.name;
+                if (country.iso_code_3 === selectedCode) {
+                    opt.selected = true;
+                }
+                select.appendChild(opt);
+            });
+
+            select.onchange = () => {
+                const newCode = select.value;
+                if (newCode && newCode !== selectedCode) {
+                    window.location.href = `/countries/${newCode}/`;
+                }
+            };
+        } catch (error) {
+            console.error('Error loading countries:', error);
+        }
+    }
+
+    async function fetchEconomicEvents(code) {
+        try {
+            const response = await fetch(`/countries/api/economic-events/${code}/`);
+            const data = await response.json();
+            economicEvents = data.events;
+            generateCalendar();
+        } catch (error) {
+            console.error('Error loading economic events:', error);
+        }
+    }
+
+    function showEventModal(eventData) {
+        const modal = document.getElementById('eventModal');
+        const modalTitle = document.getElementById('modalEventTitle');
+        const modalBody = document.getElementById('modalEventDetails');
+
+        modalTitle.textContent = eventData.event || 'Event Details';
+        modalBody.innerHTML = `
+            <div class="event-detail">
+                <span>Previous</span>
+                <span>${eventData.previous !== null ? eventData.previous + (eventData.unit || '') : 'N/A'}</span>
+            </div>
+            <div class="event-detail">
+                <span>Estimate</span>
+                <span>${eventData.estimate !== null ? eventData.estimate + (eventData.unit || '') : 'N/A'}</span>
+            </div>
+            <div class="event-detail">
+                <span>Actual</span>
+                <span>${eventData.actual !== null ? eventData.actual + (eventData.unit || '') : 'N/A'}</span>
+            </div>
+            <div class="event-detail">
+                <span>Change</span>
+                <span>${eventData.change !== null ? eventData.change + (eventData.unit || '') : 'N/A'}</span>
+            </div>
+            <div2
+            <div class="event-detail">
+                <span>Change (%)</span>
+                <span>${eventData.change_percentage !== null ? eventData.change_percentage + '%' : 'N/A'}</span>
+            </div>
+            <div class="event-detail">
+                <span>Impact</span>
+                <span>${eventData.impact || 'N/A'}</span>
+            </div>
+            <p><strong>Date:</strong> ${new Date(eventData.date).toLocaleString()}</p>
+            <p><strong>Currency:</strong> ${eventData.currency || 'N/A'}</p>
+        `;
+        modal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('eventModal');
+        modal.style.display = 'none';
+    }
+
+    function generateCalendar() {
+        const calendar = document.getElementById('calendar');
+        const monthElement = document.getElementById('currentMonth');
+
+        monthElement.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+
+        const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+        const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+        const startDate = new Date(firstDay);
+        startDate.setDate(startDate.getDate() - firstDay.getDay());
+
+        calendar.innerHTML = '';
+
+        // Add day headers
+        dayNames.forEach(day => {
+            const dayHeader = document.createElement('div');
+            dayHeader.className = 'calendar-day-header';
+            dayHeader.textContent = day;
+            calendar.appendChild(dayHeader);
+        });
+
+        // Add days
+        for (let i = 0; i < 42; i++) {
+            const currentDay = new Date(startDate);
+            currentDay.setDate(startDate.getDate() + i);
+
+            const dayElement = document.createElement('div');
+            dayElement.className = 'calendar-day';
+
+            if (currentDay.getMonth() !== currentDate.getMonth()) {
+                dayElement.classList.add('other-month');
+            }
+
+            // Check for events on this day
+            const dayEvents = economicEvents.filter((event, index) => {
+                const eventDate = new Date(event.date);
+                return eventDate.toDateString() === currentDay.toDateString();
+            });
+
+            if (dayEvents.length > 0) {
+                dayElement.classList.add('has-event');
+            }
+
+            dayElement.innerHTML = `
+                <div class="calendar-day-number">${currentDay.getDate()}</div>
+                ${dayEvents.slice(0, 2).map((event, index) => `
+                    <div class="calendar-event" data-event-index="${economicEvents.indexOf(event)}" title="${event.event}">
+                        ${event.event.substring(0, 15)}...
+                    </div>
+                `).join('')}
+            `;
+
+            calendar.appendChild(dayElement);
+        }
+
+        // Add click handlers to events
+        document.querySelectorAll('.calendar-event').forEach(eventElement => {
+            eventElement.addEventListener('click', () => {
+                const eventIndex = eventElement.getAttribute('data-event-index');
+                const eventData = economicEvents[eventIndex];
+                if (eventData) {
+                    showEventModal(eventData);
+                }
+            });
+        });
+    }
+
+    async function fetchCurrencyUsage(currencyCode) {
+        try {
+            if (!currencyCode) {
+                document.getElementById("currency-usage").innerHTML = "<p>No currency code available.</p>";
+                return;
+            }
+
+            const currencyRes = await fetch(`/countries/api/currencies/by-code/${currencyCode}/`);
+            const data = await currencyRes.json();
+            const list = data.results.slice(0, 10);
+
+            const container = document.getElementById("currency-usage");
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = "<p>No currency usage data found.</p>";
+                return;
+            }
+
+            list.forEach(currency => {
+                const currencyCard = document.createElement('a');
+                currencyCard.className = 'currency-card';
+                currencyCard.href = `/currencies/detail/${currency.id}/`;
+
+                currencyCard.innerHTML = `
+                    <div class="currency-flags">
+                        <img src="https://flagcdn.com/w320/${(currency.fromCountryCode || '').toLowerCase()}.png"
+                             alt="${currency.fromCurrency}"
+                             class="flag-img"
+                             onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
+                        <span style="font-size: 1.2rem;">→</span>
+                        <img src="https://flagcdn.com/w320/${(currency.toCountryCode || '').toLowerCase()}.png"
+                             alt="${currency.toCurrency}"
+                             class="flag-img"
+                             onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Question_mark.png/712px-Question_mark.png';">
+                    </div>
+                    <div class="currency-symbol">${currency.symbol}</div>
+                    <div class="currency-pair">${currency.fromCurrency}/${currency.toCurrency}</div>
+                `;
+
+                container.appendChild(currencyCard);
+            });
+        } catch (error) {
+            document.getElementById("currency-usage").innerHTML = '<p style="color: var(--accent-alt);">Error loading currency data</p>';
+        }
+    }
+
+    async function fetchGeneralNews(code) {
+        try {
+            const res = await fetch(`/countries/api/news/by-currency/${code}/`);
+            const data = await res.json();
+            const list = data.news.slice(0, 6);
+
+            const container = document.getElementById("news-list");
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = "<p>No related news available.</p>";
+                return;
+            }
+
+            list.forEach(news => {
+                const newsCard = document.createElement('a');
+                newsCard.className = 'news-card';
+                newsCard.href = news.url;
+                newsCard.target = '_blank';
+
+                newsCard.innerHTML = `
+                    <div class="news-title">${news.title}</div>
+                    <div class="news-meta">
+                        <strong>${news.symbol}</strong> | ${news.published_date} | ${news.publisher}
+                    </div>
+                    ${news.image ? `<img src="${news.image}" alt="news image" class="news-image">` : ""}
+                    <div style="font-size: 0.9rem; opacity: 0.8; margin-top: 0.5rem;">${news.site}</div>
+                `;
+
+                container.appendChild(newsCard);
+            });
+        } catch (error) {
+            document.getElementById("news-list").innerHTML = '<p style="color: var(--accent-alt);">Error loading news</p>';
+        }
+    }
+
+    async function fetchPostsByCountry(code) {
+        try {
+            const res = await fetch(`/countries/api/posts/by-currency/${code}/`);
+            const data = await res.json();
+            const posts = data.posts.slice(0, 6);
+
+            const container = document.getElementById("post-list");
+            container.innerHTML = '';
+
+            if (posts.length === 0) {
+                container.innerHTML = "<p>No related posts found.</p>";
+                return;
+            }
+
+            posts.forEach(post => {
+                const postCard = document.createElement('a');
+                postCard.className = 'community-card';
+                postCard.href = `/community/post/${post.id}/`;
+
+                postCard.innerHTML = `
+                    <div class="post-header">
+                        <strong>${post.user}</strong>
+                        <em>${post.created_at}</em>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    <div class="post-tags">Tags: ${post.tags.join(', ')}</div>
+                `;
+
+                container.appendChild(postCard);
+            });
+        } catch (error) {
+            document.getElementById("post-list").innerHTML = '<p style="color: var(--accent-alt);">Error loading posts</p>';
+        }
+    }
+
+    // Calendar navigation
+    document.getElementById('prevMonth').onclick = () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        generateCalendar();
+    };
+
+    document.getElementById('nextMonth').onclick = () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        generateCalendar();
+    };
+
+    // Initialize page
+    window.onload = () => {
+        populateCountries();
+        populateIndicators(selectedCode);
+        fetchEconomicEvents(selectedCode);
+        fetchCurrencyUsage(selectedCurrencyCode);
+        fetchGeneralNews(selectedCode);
+        fetchPostsByCountry(selectedCode);
+
+        // Modal close handlers
+        const modal = document.getElementById('eventModal');
+        const closeBtn = document.querySelector('.modal-close');
+        closeBtn.addEventListener('click', closeModal);
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+    };
+</script>
+<script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+
+{% endblock %}

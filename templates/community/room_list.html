@@ -1,0 +1,367 @@
+{% extends 'partials/_mainBase.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --main-bg: #2c2638;
+        --card-bg: #382f45;
+        --accent: #9b6dff;
+        --accent-hover: #8157e0;
+        --text-primary: #f0f0f0;
+        --text-secondary: #c7c7c7;
+        --danger: #ff5c7c;
+        --success: #4cd964;
+        --muted: #8a8294;
+        --border: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+        background: var(--main-bg);
+        color: var(--text-primary);
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, var(--card-bg) 0%, var(--main-bg) 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 40px;
+        margin: 40px 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, transparent 0%, rgba(155, 109, 255, 0.1) 50%, transparent 100%);
+        pointer-events: none;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: var(--text-secondary);
+        margin-bottom: 32px;
+    }
+
+    /* Action Buttons */
+    .action-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .btn-custom {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        color: white;
+        box-shadow: 0 4px 20px rgba(155, 109, 255, 0.3);
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(155, 109, 255, 0.4);
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-outline-custom {
+        background: transparent;
+        border: 2px solid var(--border);
+        color: var(--text-primary);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-outline-custom:hover {
+        border-color: var(--accent);
+        background: rgba(155, 109, 255, 0.1);
+        transform: translateY(-1px);
+        color: var(--text-primary);
+    }
+
+    /* Join Form */
+    .join-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .form-input-custom {
+        padding: 12px 16px;
+        background: var(--card-bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 1rem;
+        min-width: 200px;
+        transition: all 0.3s ease;
+    }
+
+    .form-input-custom:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(155, 109, 255, 0.2);
+        background: var(--card-bg);
+        color: var(--text-primary);
+    }
+
+    .form-input-custom::placeholder {
+        color: var(--muted);
+    }
+
+    /* Rooms Section */
+    .rooms-section {
+        margin: 40px 0;
+    }
+
+    .section-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 32px;
+        color: var(--text-primary);
+    }
+
+    .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 24px;
+    }
+
+    /* Room Cards */
+    .room-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .room-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
+    }
+
+    .room-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        border-color: var(--accent);
+    }
+
+    .room-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text-primary);
+    }
+
+    .room-description {
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+        line-height: 1.5;
+    }
+
+    .room-owner {
+        color: var(--muted);
+        font-size: 0.9rem;
+        margin-bottom: 16px;
+    }
+
+    .room-owner strong {
+        color: var(--text-primary);
+    }
+
+    /* Tags */
+    .tags-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .tag {
+        background: rgba(155, 109, 255, 0.2);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid rgba(155, 109, 255, 0.3);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--muted);
+    }
+
+    .empty-state-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .empty-state-text {
+        font-size: 1.2rem;
+        margin-bottom: 8px;
+    }
+
+    .empty-state-subtext {
+        font-size: 1rem;
+        opacity: 0.7;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 30px 20px;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .action-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .join-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .form-input-custom {
+            min-width: auto;
+        }
+
+        .rooms-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .room-card {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+
+    .room-card:nth-child(1) { animation-delay: 0.1s; }
+    .room-card:nth-child(2) { animation-delay: 0.2s; }
+    .room-card:nth-child(3) { animation-delay: 0.3s; }
+    .room-card:nth-child(4) { animation-delay: 0.4s; }
+</style>
+
+<!-- Hero Section -->
+<div class="container mt-5">
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Join the Conversation</h1>
+            <p class="hero-subtitle">Create a new discussion room or join one using a private code to connect with others.</p>
+
+            <div class="action-container">
+                <a href="{% url 'community:create_room' %}" class="btn-custom btn-primary-custom">
+                    <span>✨</span>
+                    Create Room
+                </a>
+
+                <form class="join-form" method="post" action="{% url 'community:join_room' %}">
+                    {% csrf_token %}
+                    <input type="text" name="join_code" placeholder="Enter Join Code" class="form-input-custom" required>
+                    <button type="submit" class="btn-custom btn-outline-custom">
+                        <span>🚪</span>
+                        Join Room
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Public Rooms Section -->
+<div class="container">
+    <div class="rooms-section">
+        <h2 class="section-title">Public Rooms</h2>
+
+        {% if rooms %}
+            <div class="rooms-grid">
+                {% for room in rooms %}
+                    <div class="room-card">
+                        <h3 class="room-title">{{ room.name }}</h3>
+                        <p class="room-description">{{ room.description|truncatewords:20 }}</p>
+                        <p class="room-owner"><strong>Owner:</strong> {{ room.owner.username }}</p>
+                        {% if room.tags.all %}
+                            <div class="tags-container">
+                                {% for tag in room.tags.all %}
+                                    <span class="tag">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <a href="{% url 'community:room_detail' room.id %}" class="btn-custom btn-outline-custom">
+                            <span>👀</span>
+                            View Room
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">🏠</div>
+                <div class="empty-state-text">No public rooms found</div>
+                <div class="empty-state-subtext">Be the first to create a public room!</div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

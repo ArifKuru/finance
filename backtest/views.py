@@ -56,15 +56,15 @@ def run_backtest(request):
         body         = json.loads(request.body)
         symbol       = body.get("symbol", "EURUSD=X")    # frontend’den seçilen varlık
         strategy_def = body["strategy"]
-        interval     = body.get("interval", "1d")        # "1d", "1h" veya "1m"
+        interval     = body.get("interval", "1d")        # "1d", "1h" veya "5m"
 
         # interval'e uygun çekme periyodu
         if interval == "1d":
             period = "20y"
         elif interval == "1h":
             period = "730d"
-        elif interval == "1m":
-            period = "7d"
+        elif interval == "5m":
+            period = "60d"
         else:
             period = "1y"
 
@@ -128,90 +128,7 @@ def run_backtest(request):
             "stats":  None,
             "trades": 0
         }, status=400)
-    def run_backtest(request):
-        if request.method != "POST":
-            return JsonResponse({
-                "error":  "Yalnızca POST kabul edilir",
-                "stats":  None,
-                "trades": 0
-            }, status=405)
 
-    try:
-        body         = json.loads(request.body)
-        symbol       = body.get("symbol", "EURUSD=X")    # frontend’den seçilen varlık
-        strategy_def = body["strategy"]
-        interval     = body.get("interval", "1d")        # "1d", "1h" veya "1m"
-
-        # interval'e uygun çekme periyodu
-        if interval == "1d":
-            period = "20y"
-        elif interval == "1h":
-            period = "730d"
-        elif interval == "1m":
-            period = "7d"
-        else:
-            period = "1y"
-
-        # Veri çek
-        df = yf.download(
-            tickers     = symbol,
-            period      = period,
-            interval    = interval,
-            auto_adjust = True,   # uyarıyı kapatmak için
-            progress    = False
-        )
-
-        # DataFrame boşsa hata
-        if df.empty:
-            return JsonResponse({
-                "error":  "Veri çekilemedi veya dönen DataFrame boş.",
-                "stats":  None,
-                "trades": 0
-            }, status=400)
-
-        # Eğer MultiIndex columns varsa düzleştir
-        if df.columns.nlevels > 1:
-            df.columns = df.columns.droplevel(0)
-
-        # Sütunları tam olarak yeniden adlandır
-        df.columns = ["Open", "High", "Low", "Close", "Volume"]
-
-        # Zaman index'i datetime olsun
-        df.index = pd.to_datetime(df.index)
-
-        # Sadece OHLCV al, boş satırları at
-        df = df[["Open", "High", "Low", "Close", "Volume"]].dropna()
-
-        # Strateji oluştur ve backtest çalıştır
-        CustomStrategy = build_custom_strategy(strategy_def)
-        bt = Backtest(df, CustomStrategy, cash=10_000, commission=0.001)
-        stats = bt.run()
-
-        # Nan/inf → string, diğerleri → float
-        full_stats = {
-            k: float(v) if isinstance(v, (int, float)) and not pd.isna(v) else str(v)
-            for k, v in stats.items()
-            if not k.startswith("_")
-        }
-        trades_count = stats["_trades"].shape[0]
-
-        # Başarılı dönüş
-        return JsonResponse({
-            "error":  None,
-            "stats":  full_stats,
-            "trades": trades_count
-        })
-
-    except Exception as e:
-        # Konsola tam traceback'i bas
-        traceback.print_exc()
-
-        # Hata durumunda da aynı schema'yı döndür
-        return JsonResponse({
-            "error":  str(e),
-            "stats":  None,
-            "trades": 0
-        }, status=400)
 @csrf_exempt
 def export_strategy(request):
     """
@@ -283,8 +200,8 @@ def upload_and_run(request):
             period = "20y"
         elif interval == "1h":
             period = "730d"
-        elif interval == "1m":
-            period = "7d"
+        elif interval == "5m":
+            period = "60d"
         else:
             period = "1y"
 

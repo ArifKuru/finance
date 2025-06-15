@@ -1,0 +1,588 @@
+{% extends 'partials/_authBase.html' %}
+{% load static %}
+{% block content %}
+<style>
+    /* Additional styles to enhance the auth base */
+    .survey-container {
+        max-width: 700px;
+        margin: 0 auto;
+        padding: 15px;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .survey-header {
+        text-align: center;
+        margin-bottom: 20px;
+        flex-shrink: 0;
+        animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .survey-title {
+        font-size: 1.8rem;
+        font-weight: 300;
+        color: white;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #ffffff, #e0e0e0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .survey-subtitle {
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 300;
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 25px;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.8s ease-out 0.4s both;
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-content {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .form-content::-webkit-scrollbar {
+        display: none;
+    }
+
+    .step {
+        display: none;
+        animation: fadeInStep 0.5s ease-in;
+    }
+
+    .step.active {
+        display: block;
+    }
+
+    @keyframes fadeInStep {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .question-group {
+        margin-bottom: 20px;
+    }
+
+    .question-label {
+        display: flex;
+        align-items: flex-start;
+        font-weight: 500;
+        color: white;
+        margin-bottom: 12px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+    }
+
+    .question-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, #6d54b5, #5a3ea0);
+        color: white;
+        border-radius: 50%;
+        font-weight: 600;
+        margin-right: 12px;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+        margin-top: 1px;
+        box-shadow: 0 4px 15px rgba(109, 84, 181, 0.3);
+    }
+
+    .form-control, .form-select {
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border: 2px solid rgba(109, 84, 181, 0.3) !important;
+        border-radius: 10px !important;
+        color: white !important;
+        padding: 12px 15px !important;
+        font-size: 0.9rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: rgba(255, 255, 255, 0.12) !important;
+        border-color: #6d54b5 !important;
+        box-shadow: 0 0 0 3px rgba(109, 84, 181, 0.2) !important;
+        transform: translateY(-1px);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.6) !important;
+    }
+
+    .form-select option {
+        background-color: #2c2638 !important;
+        color: white !important;
+    }
+
+    .range-container {
+        margin: 15px 0;
+    }
+
+    .range-slider {
+        width: 100%;
+        height: 8px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.2);
+        outline: none;
+        -webkit-appearance: none;
+        margin: 12px 0;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #6d54b5;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(109, 84, 181, 0.4);
+        transition: all 0.3s ease;
+    }
+
+    .range-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(109, 84, 181, 0.6);
+    }
+
+    .range-slider::-moz-range-thumb {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #6d54b5;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 4px 15px rgba(109, 84, 181, 0.4);
+    }
+
+    .range-labels {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .range-value {
+        font-weight: 600;
+        color: #6d54b5;
+        font-size: 1.1rem;
+        text-shadow: 0 0 10px rgba(109, 84, 181, 0.5);
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 20px;
+        flex-shrink: 0;
+    }
+
+    .btn {
+        padding: 12px 25px !important;
+        border-radius: 10px !important;
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        transition: all 0.3s ease !important;
+        position: relative !important;
+        overflow: hidden !important;
+        border: none !important;
+        min-width: 120px;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+        left: 100%;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #6d54b5, #5a3ea0) !important;
+        box-shadow: 0 6px 20px rgba(109, 84, 181, 0.4) !important;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(109, 84, 181, 0.6) !important;
+        background: linear-gradient(135deg, #7d64c5, #6a4eb0) !important;
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1) !important;
+        color: white !important;
+        border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.2) !important;
+        transform: translateY(-2px) !important;
+        border-color: rgba(255, 255, 255, 0.5) !important;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #28a745, #20a83a) !important;
+        box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4) !important;
+    }
+
+    .btn-success:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 25px rgba(40, 167, 69, 0.6) !important;
+    }
+
+    @media (max-width: 768px) {
+        .survey-container {
+            padding: 10px;
+        }
+
+        .survey-title {
+            font-size: 1.4rem;
+        }
+
+        .form-card {
+            padding: 20px 15px;
+        }
+
+        .btn-group {
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn {
+            width: 100% !important;
+            min-width: auto;
+        }
+
+        .question-number {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            font-size: 0.75rem;
+        }
+
+        .question-label {
+            font-size: 0.85rem;
+        }
+    }
+
+    .validation-error {
+        border-color: #dc3545 !important;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+</style>
+
+<div class="survey-container">
+    <div class="survey-header">
+        <h5 class="survey-title">Financial Profile Survey</h5>
+        <p class="survey-subtitle">A few questions to create your personalized financial profile</p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-content">
+            <form method="post" action="{% url 'submit_survey' %}" id="surveyForm">
+                {% csrf_token %}
+
+                <!-- Step 1 -->
+                <div class="step active" id="step1">
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">1</span>
+                            Rate your risk tolerance from 1 to 10
+                        </label>
+                        <div class="range-container">
+                            <input type="range" class="range-slider" name="J2" min="1" max="10" value="5"
+                                   oninput="updateRangeValue(this, 'risk-value')" required>
+                            <div class="range-labels">
+                                <span>Low Risk (1)</span>
+                                <span class="range-value" id="risk-value">5</span>
+                                <span>High Risk (10)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">2</span>
+                            Rate your financial knowledge from 1 to 7
+                        </label>
+                        <div class="range-container">
+                            <input type="range" class="range-slider" name="M4" min="1" max="7" value="4"
+                                   oninput="updateRangeValue(this, 'knowledge-value')" required>
+                            <div class="range-labels">
+                                <span>Beginner (1)</span>
+                                <span class="range-value" id="knowledge-value">4</span>
+                                <span>Expert (7)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">3</span>
+                            Do you have non-retirement investments?
+                        </label>
+                        <select class="form-select" name="B14" required>
+                            <option value="">Please select</option>
+                            <option value="1">Yes, I have investments</option>
+                            <option value="2">No, I don't have investments</option>
+                        </select>
+                    </div>
+
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">4</span>
+                            What is your household annual income range?
+                        </label>
+                        <select class="form-select" name="A8_2021" required>
+                            <option value="">Select income range</option>
+                            <option value="1">Under $25,000</option>
+                            <option value="2">$25,000 - $35,000</option>
+                            <option value="3">$35,000 - $50,000</option>
+                            <option value="4">$50,000 - $75,000</option>
+                            <option value="5">$75,000 - $100,000</option>
+                            <option value="6">$100,000 - $150,000</option>
+                            <option value="7">$150,000 - $200,000</option>
+                            <option value="8">$200,000 - $300,000</option>
+                            <option value="9">$300,000 - $500,000</option>
+                            <option value="10">Over $500,000</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="nextStep()">
+                            <i class="fas fa-arrow-right me-2"></i>Continue
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="step" id="step2">
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">5</span>
+                            Do you have difficulty covering your expenses?
+                        </label>
+                        <select class="form-select" name="J4" required>
+                            <option value="">Please select</option>
+                            <option value="3">Not difficult at all - I manage comfortably</option>
+                            <option value="2">Somewhat difficult - I struggle sometimes</option>
+                            <option value="1">Difficult - I struggle frequently</option>
+                        </select>
+                    </div>
+
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">6</span>
+                            Your confidence in being able to come up with $2000 in an emergency
+                        </label>
+                        <select class="form-select" name="J20" required>
+                            <option value="">Please select</option>
+                            <option value="1">Definitely not confident</option>
+                            <option value="2">Not confident</option>
+                            <option value="3">Confident</option>
+                            <option value="4">Definitely confident</option>
+                        </select>
+                    </div>
+
+                    <div class="question-group">
+                        <label class="question-label">
+                            <span class="question-number">7</span>
+                            Rate your confidence in reaching your financial goals
+                        </label>
+                        <div class="range-container">
+                            <input type="range" class="range-slider" name="J43" min="1" max="4" value="2"
+                                   oninput="updateRangeValue(this, 'confidence-value')" required>
+                            <div class="range-labels">
+                                <span>Low Confidence (1)</span>
+                                <span class="range-value" id="confidence-value">2</span>
+                                <span>High Confidence (4)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-secondary" onclick="prevStep()">
+                            <i class="fas fa-arrow-left me-2"></i>Go Back
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check me-2"></i>Create My Profile
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentStep = 1;
+
+    function updateRangeValue(slider, displayId) {
+        document.getElementById(displayId).textContent = slider.value;
+    }
+
+    function nextStep() {
+        if (validateStep(currentStep)) {
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+            currentStep = 2;
+
+            // Smooth scroll to top
+            document.querySelector('.survey-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }
+
+    function prevStep() {
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step1').classList.add('active');
+        currentStep = 1;
+
+        // Smooth scroll to top
+        document.querySelector('.survey-container').scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    function validateStep(step) {
+        const stepElement = document.getElementById(`step${step}`);
+        const requiredFields = stepElement.querySelectorAll('[required]');
+        let isValid = true;
+
+        requiredFields.forEach(field => {
+            field.classList.remove('validation-error');
+            if (!field.value) {
+                field.classList.add('validation-error');
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            // Focus on first invalid field
+            const firstInvalid = stepElement.querySelector('.validation-error');
+            if (firstInvalid) {
+                firstInvalid.focus();
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        return isValid;
+    }
+
+    // Initialize range values on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateRangeValue(document.querySelector('input[name="J2"]'), 'risk-value');
+        updateRangeValue(document.querySelector('input[name="M4"]'), 'knowledge-value');
+        updateRangeValue(document.querySelector('input[name="J43"]'), 'confidence-value');
+
+        // Add real-time validation
+        const allInputs = document.querySelectorAll('input, select');
+        allInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                this.classList.remove('validation-error');
+            });
+        });
+    });
+
+document.getElementById('surveyForm').addEventListener('submit', function (e) {
+    e.preventDefault(); // Klasik submit'i engelle
+
+    if (!validateStep(currentStep)) {
+        return false;
+    }
+
+    const form = this;
+    const formData = new FormData(form);
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    submitBtn.disabled = true;
+
+    fetch(form.action, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin" // CSRF için önemli
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // ✅ Başarılı ise anasayfaya yönlendir
+            window.location.href = "/";
+        } else {
+            alert("An error occurred: " + (data.error || "Unknown error"));
+        }
+    })
+    .catch(error => {
+        console.error("Error submitting form:", error);
+        alert("Submission failed.");
+    })
+    .finally(() => {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+</script>
+{% endblock %}

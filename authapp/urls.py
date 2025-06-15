@@ -12,5 +12,7 @@ urlpatterns = [
     path("reset_password_sent/", auth_views.PasswordResetDoneView.as_view(template_name="auth/password_reset/reset_password_done.html"), name="password_reset_done"),
     path("reset/<uidb64>/<token>", auth_views.PasswordResetConfirmView.as_view(template_name="auth/password_reset/password_reset_confirm.html"), name="password_reset_confirm"),
     path("reset_password_complete/", auth_views.PasswordResetCompleteView.as_view(template_name="auth/password_reset/password_reset_complete.html"), name="password_reset_complete"),
-    path("check-otp/",views.checkOTP,name="check-otp")
+    path("check-otp/",views.checkOTP,name="check-otp"),
+    path('survey/', views.survey_view, name='survey_form'),
+    path('survey/submit/', views.submit_survey, name='submit_survey'),
 ]

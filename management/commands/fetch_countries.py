@@ -19,9 +19,7 @@ from countries.models import Country, Currency, MacroeconomicIndicator
 
 
 def fetch_countries():
-    countries = [
-      "kz"
-    ]
+    countries = list(Country.objects.values_list("iso_code", flat=True))
 
     indicators = {
         "NY.GDP.MKTP.CD": "GDP",

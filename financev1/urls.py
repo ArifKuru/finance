@@ -34,5 +34,7 @@ urlpatterns = [
     path('countries/',include('countries.urls')),
     path('api/',include('api.urls')),
     path('backtest/',include('backtest.urls')),
-    path('chart/',include('chart.urls'))
+    path('chart/',include('chart.urls')),
+    path('models/', include('models.urls')),
+
               ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

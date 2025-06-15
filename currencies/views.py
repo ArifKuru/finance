@@ -9,7 +9,36 @@ from news.views import get_related_general_news, get_related_to_symbol, fetch_an
 from .models import Currency, CurrencyData
 from itertools import chain
 
-
+def currencies_api(request):
+    currency_pairs = [
+        "EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
+        "EURJPY", "GBPJPY", "CHFJPY", "EURCHF", "EURCAD", "GBPCAD", "AUDJPY", "AUDNZD",
+        "AUDCAD", "NZDJPY", "CADJPY", "EURAUD", "GBPAUD", "NZDCAD", "EURNZD", "GBPNZD",
+        "USDSEK", "USDNOK", "USDDKK", "USDSGD", "USDHKD", "USDCNH", "USDMXN", "USDZAR",
+        "USDBRL", "USDINR", "USDKRW", "USDTHB", "USDIDR", "USDTWD", "USDMYR", "USDPHP",
+        "USDRUB", "USDPLN", "USDHUF", "USDCZK", "USDILS", "USDSAR", "USDAED", "USDTRY",
+        "EURSEK", "EURNOK", "EURDKK", "EURPLN", "EURHUF", "EURCZK", "EURILS", "EURRUB",
+        "EURSGD", "EURHKD", "EURTRY",
+        "GBPSEK", "GBPNOK", "GBPDKK", "GBPPLN", "GBPHUF", "GBPCZK", "GBPSGD", "GBPHKD",
+        "AUDSGD", "AUDHKD", "AUDCHF", "AUDPLN", "AUDHUF", "AUDCZK", "NZDSGD", "NZDHKD",
+        "NZDCHF", "CADCHF", "CADSGD", "CADHKD", "CHFSGD", "CHFHKD", "SGDHKD", "ZARJPY",
+        "NOKSEK", "SEKDKK", "NOKDKK", "PLNHUF", "CZKPLN", "HUFCZK", "DKKSEK", "DKKNOK",
+        "SGDMYR", "SGDIDR", "SGDTHB", "SGDPHP", "SGDTWD", "SGDKRW", "SGDCNY", "HKDCNY",
+        "CNYJPY", "CNYINR", "BRLJPY", "INRJPY"
+    ]
+    currencies = Currency.objects.filter(symbol__in=currency_pairs)
+    data = [
+        {
+            "id": currency.id,
+            "symbol": currency.symbol,
+            "fromCurrency": currency.fromCurrency,
+            "toCurrency": currency.toCurrency,
+            "fromCountryCode": currency.fromCountryCode,
+            "toCountryCode": currency.toCountryCode,
+        }
+        for currency in currencies
+    ]
+    return JsonResponse({"currencies": data})
 def currency_list(request):
     currency_pairs = [
         "EURUSD", "USDJPY", "GBPUSD", "USDCHF", "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",

@@ -53,7 +53,8 @@ INSTALLED_APPS = [
     'community.apps.CommunityConfig',
     'api.apps.ApiConfig',
     'backtest.apps.BacktestConfig',
-    'chart.apps.ChartConfig'
+    'chart.apps.ChartConfig',
+    'models.apps.ModelsConfig',
 ]
 
 MIDDLEWARE = [

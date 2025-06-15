@@ -95,8 +95,8 @@
           Discover what others are sharing, thinking, and exploring.
         </p>
         <div class="d-flex justify-content-center gap-3">
-          <a href="#posts" class="btn btn-outline-light btn-sm px-4 py-2" style="border-width: 2px; transition: all 0.3s ease;">
-            Explore Posts
+          <a href="{% url 'community:room_list' %}" class="btn btn-outline-light btn-sm px-4 py-2" style="border-width: 2px; transition: all 0.3s ease;">
+            Explore Discussion Rooms
           </a>
           <a href="{% url 'community:create_post_form' %}" class="btn px-4 py-2 btn-sm text-dark fw-semibold"
              style="background: linear-gradient(90deg, #FF9966, #FF5E62);
